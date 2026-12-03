@@ -37,7 +37,7 @@ This vignette will first describe geographic and temporal variation in firearm m
 
 The first analysis will use the `NHANES` R package, which includes observations from the 2009–2010 and 2011–2012 survey cycles.
 
-The dataset contains 10,000 observations and 77 variables. Of these, 7,235 observations are from participants aged 20 years or older.
+The dataset contains 10,000 observations and 77 variables. Of these, 7,235 observations represent 4,654 unique participants aged 20 years or older. Repeated participant IDs result from the resampling procedure used to account for unequal sampling probabilities in the original survey.
 
 - **Unit of analysis:** Individual participant
 - **Study population:** Adults aged 20 years or older
@@ -50,7 +50,7 @@ Elevated measured blood pressure will be defined as average systolic blood press
 
 Smoking history will be represented by `Smoke100`, which records whether a participant has smoked at least 100 cigarettes during their lifetime. BMI and age will be treated as continuous variables, while sex and smoking history will be coded as categorical predictors.
 
-Among eligible adults, 63 have missing BMI values and 264 have missing average blood-pressure measurements. Age, sex, and `Smoke100` have no missing values. The primary analysis will use the 6,919 participants with complete data for these variables.
+Among the records for eligible adults, 63 have missing BMI values and 264 have missing average blood-pressure measurements. Age, sex, and `Smoke100` have no missing values. The primary analysis will use 6,919 complete observations, representing 4,424 unique participants.
 
 I will report the characteristics of the analysis sample and document exclusions resulting from missing measurements.
 
@@ -81,9 +81,9 @@ I will summarize age, BMI, sex, smoking history, and elevated measured blood-pre
 
 **Association and Prediction**
 
-I will fit a multivariable Logistic Regression model with BMI, age, sex, and smoking history as predictors. I will report the adjusted BMI odds ratio with its confidence interval and examine the direction and magnitude of the association.
+I will fit a multivariable Logistic Regression model with BMI, age, sex, and smoking history as predictors. I will report the adjusted BMI odds ratio with its confidence interval and examine the direction and magnitude of the association. Standard errors will be clustered by participant ID to account for repeated records.
 
-I will also fit a Random Forest classifier using the same predictors. The data will be divided into stratified training and test sets, with cross-validation and model tuning performed within the training set.
+I will also fit a Random Forest classifier using the same predictors. The data will be divided into stratified training and test sets by participant ID, so that all records from the same participant remain in the same set. Cross-validation and model tuning will be performed within the training set using the same participant-level grouping structure.
 
 Both models will be evaluated on the same held-out observations. I will compare their discrimination, calibration, and classification errors using the evaluation procedures described in Section 4.3.
 
@@ -94,7 +94,6 @@ For Logistic Regression, I will examine coefficients and odds ratios, including 
 I will evaluate model performance separately by sex and across three age groups: 20–39, 40–59, and 60 years or older. The subgroup analysis will focus on sensitivity and false negative rates, alongside ROC-AUC where sufficient outcome variation is available.
 
 I will report subgroup sample sizes and outcome frequencies to support interpretation of these comparisons.
-
 ### 4.2 Vignette 2: CDC Firearm Mortality
 
 **Part A: Descriptive Epidemiology**
@@ -142,9 +141,9 @@ The primary NHANES analysis will use complete cases. I will report missingness f
 
 The CDC dataset contains no missing values in its recorded variables. Census region will be derived from state names using a documented mapping.
 
-Where feasible, I will calculate uncertainty intervals for model performance and subgroup differences through resampling. For CDC, resampling will account for repeated observations within states.
+Where feasible, I will calculate uncertainty intervals for model performance and subgroup differences through resampling. For NHANES, resampling will account for repeated records within participants. For CDC, resampling will account for repeated observations within states.
 
-I will also examine the availability of NHANES survey-design information and distinguish analyses of the available sample from estimates intended to represent the U.S. adult population.
+The NHANES dataset has been resampled for educational purposes and does not retain the original survey-design variables. Although I will account for repeated participant IDs when estimating uncertainty, this approach does not fully account for the original complex survey design. I will distinguish analyses of the available sample from estimates intended to represent the U.S. adult population.
 
 ## 6. Interpretation and Limitations
 
