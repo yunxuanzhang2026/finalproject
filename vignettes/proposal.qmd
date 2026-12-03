@@ -170,3 +170,15 @@ The final project will include:
 6. Scientific reports of the findings, uncertainty, data provenance, and limitations.
 
 I will develop reusable R functions for calculating classification metrics, summarizing subgroup performance, and organizing model comparison results.
+
+## 8. AI Use Disclosure
+
+I used ChatGPT (GPT-6.2) as a supplementary tool to review my proposal for spelling errors, check its alignment with the project requirements, and obtain guidance on bibliographic formatting and Quarto citation syntax. I also used it to review the relevance of academic references and suggest how to incorporate them into the Project Overview.
+
+Example prompts, translated or summarized in English, include:
+
+- "Please check my proposal for spelling errors without changing my original wording."
+- "Does my proposal meet the BST260 final project requirements?"
+- "Are these references relevant to my research questions and consistent with the instructor's requirements?"
+- "How do I create a BibTeX file and cite references in a Quarto document?"
+- "Please help incorporate the references while maintaining my original writing style."
