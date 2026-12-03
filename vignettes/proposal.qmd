@@ -3,6 +3,7 @@ title: "Beyond Accuracy: Comparing Interpretability and Fairness in Public Healt
 author: "Yunxuan Zhang"
 date: "2026-11-18"
 format: html
+bibliography: refs.bib
 ---
 
 **To: BST260 Teaching Team, Fall 2026**
@@ -11,9 +12,10 @@ format: html
 
 Prediction models may perform well overall while missing high-risk observations in specific population groups. Examining these differences is important when interpreting predictions for public health research and risk assessment.
 
-This project will investigate two public health problems using the National Health and Nutrition Examination Survey (NHANES) and CDC firearm mortality data. The NHANES analysis will examine elevated measured blood pressure among U.S. adults, with particular attention to prediction errors across age and sex groups. The CDC analysis will describe geographic and temporal patterns in firearm mortality and evaluate how well models identify state-years with relatively high mortality rates.
+This project will investigate two public health problems using the National Health and Nutrition Examination Survey (NHANES) and CDC firearm mortality data. Previous research using NHANES data has examined the association between BMI and hypertension and how this association differs by sex [@Roka2015]. Building on this research, the NHANES analysis will examine elevated measured blood pressure among U.S. adults, with particular attention to prediction errors across age and sex groups. Previous research has also documented geographic and temporal variation in firearm mortality in the United States [@Rees2022]. The CDC analysis will describe these patterns and evaluate how well models identify state-years with relatively high mortality rates.
 
 I will compare Logistic Regression and Random Forest in both analyses. The comparison will focus on discrimination, calibration, predictor importance, and differences in prediction errors across demographic or geographic groups. These subgroup comparisons will address one aspect of predictive fairness without attempting to establish whether either model is fair in a broader social or ethical sense.
+
 
 ## 2. Research Questions
 
