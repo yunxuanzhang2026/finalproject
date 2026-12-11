@@ -1,16 +1,8 @@
-<div id="main" class="col-md-9" role="main">
-
 # Authors and Citation
-
-<div class="section level2">
 
 ## Authors
 
--   **Yunxuan Zhang**. Author, maintainer.
-
-</div>
-
-<div class="section level2">
+- **Yunxuan Zhang**. Author, maintainer.
 
 ## Citation
 
@@ -27,7 +19,3 @@ version 0.0.2, <https://github.com/yunxuanzhang2026/finalproject>.
       note = {R package version 0.0.2},
       url = {https://github.com/yunxuanzhang2026/finalproject},
     }
-
-</div>
-
-</div>

@@ -98,6 +98,7 @@ For Logistic Regression, I will examine coefficients and odds ratios, including 
 I will evaluate model performance separately by sex and across three age groups: 20–39, 40–59, and 60 years or older. The subgroup analysis will focus on sensitivity and false negative rates, alongside ROC-AUC where sufficient outcome variation is available.
 
 I will report subgroup sample sizes and outcome frequencies to support interpretation of these comparisons.
+
 ### 4.2 Vignette 2: CDC Firearm Mortality
 
 **Part A: Descriptive Epidemiology**
@@ -176,12 +177,15 @@ I will develop reusable R functions for calculating classification metrics, summ
 
 ## 8. AI Use Disclosure
 
-I used ChatGPT (GPT-6.2) as a supplementary tool to review my proposal for spelling errors, check its alignment with the project requirements, and obtain guidance on bibliographic formatting and Quarto citation syntax. I also used it to review the relevance of academic references and suggest how to incorporate them into the Project Overview.
+I used ChatGPT (GPT-6.2) as a supplementary tool to check grammar and spelling, obtain R code examples, understand code syntax, and troubleshoot error messages. I also used it to review the project requirements, identify relevant literature, and revise the presentation of my proposal.
 
-Example prompts, translated or summarized in English, include:
+Examples of prompts, include:
 
-- "Please check my proposal for spelling errors without changing my original wording."
-- "Does my proposal meet the BST260 final project requirements?"
-- "Are these references relevant to my research questions and consistent with the instructor's requirements?"
-- "How do I create a BibTeX file and cite references in a Quarto document?"
-- "Please help incorporate the references while maintaining my original writing style."
+- "Please check my Project Overview for grammatical and spelling errors without changing my original wording."
+- "Can you provide a BibTeX template for a journal article with authors, publication year, journal name, and DOI?"
+- "How do I configure the YAML header in a Quarto document to include a bibliography?"
+- "What is the difference between `NHANES` and `NHANESraw` in the NHANES R package?"
+- "How can I use `duplicated()` and `unique()` in R to check for repeated participant IDs?"
+- "Why does `dim(waterborne)` return NULL even though the dataset was loaded successfully?"
+
+Through this process, I developed a better understanding of data preparation, missing data handling, and model validation in R. I also learned how repeated observations can lead to data leakage and why training and test sets should be separated at the participant or geographic-unit level. Comparing discrimination, calibration, and false negative rates helped me understand the limitations of evaluating predictive models using accuracy alone.

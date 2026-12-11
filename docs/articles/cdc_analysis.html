@@ -2330,16 +2330,19 @@ Brier_Difference
 <p>These results highlight the importance of evaluating multiple performance measures and examining regional differences in classification errors rather than relying on overall predictive accuracy alone.</p>
 </section><section class="level2"><h2 id="ai-use-disclosure">AI Use Disclosure<a class="anchor" aria-label="anchor" href="#ai-use-disclosure"></a>
 </h2>
-<p>ChatGPT also assisted with summarizing the existing results into an abstract and configuring collapsible code in accordance with the instructor’s updated project requirements.</p>
-<p>I used ChatGPT (GPT-6.2) as a supplementary tool to assist with writing, reviewing, and debugging R code, selecting statistical methods, and interpreting analysis results. I also used it to review the presentation of tables, figures, and written explanations.</p>
+<p>I used ChatGPT (GPT-6.2) as a supplementary tool to check grammar and spelling, obtain R code examples, understand statistical methods, troubleshoot error messages, and review the interpretation and presentation of my analysis results.</p>
 <p>Examples of prompts, translated or summarized in English, include:</p>
 <ul>
-<li>“How can I assign states to Census regions in R?”</li>
-<li>“How should I conduct state-level cross-validation?”</li>
-<li>“How can I address quasi-complete separation in Logistic Regression?”</li>
-<li>“How can I calculate state-level bootstrap confidence intervals?”</li>
-<li>“Please help me interpret these results without overstating the findings.”</li>
+<li>“How can I use <code>state.name</code> and <code>state.region</code> to assign U.S. states to Census regions?”</li>
+<li>“Why does assigning Census regions in R produce 144 missing values?”</li>
+<li>“Can you provide an R code template for creating a state-level mortality map using <code><a href="https://rdrr.io/pkg/usmap/man/plot_usmap.html" class="external-link">usmap::plot_usmap()</a></code>?”</li>
+<li>“Why does the Logistic Regression model produce unusually large coefficients and standard errors when the Northeast has no positive observations?”</li>
+<li>“What does <code>type = 'AS_mean'</code> mean when using <code><a href="https://rdrr.io/pkg/brglm2/man/brglmFit.html" class="external-link">brglm2::brglmFit()</a></code>?”</li>
+<li>“Why is the false negative rate undefined when a subgroup contains no positive observations?”</li>
+<li>“How should I interpret bootstrap confidence intervals when some replicates return missing values?”</li>
+<li>“Please check my discussion and conclusion for grammatical and spelling errors without changing my original wording.”</li>
 </ul>
+<p>Through this analysis, I developed a better understanding of geographic data visualization, separation in Logistic Regression, and state-level cross-validation. I also learned why repeated observations from the same geographic unit should be kept together during model validation and bootstrap sampling. Comparing regional sensitivity and specificity helped me understand the trade-off between different types of classification errors and the limitations of subgroup analysis with small sample sizes.</p>
 <p>The R code was executed in RStudio, and the reported results were checked against the corresponding outputs.</p>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Rees2022" class="csl-entry" role="listitem">

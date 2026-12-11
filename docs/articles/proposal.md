@@ -1,10 +1,6 @@
-<div id="main" class="col-md-9" role="main">
-
 # Beyond Accuracy: Comparing Interpretability and Fairness in Public Health Prediction
 
 **To: BST260 Teaching Team, Fall 2026**
-
-<div class="section level2">
 
 ## 1. Project Overview
 
@@ -33,13 +29,7 @@ geographic groups. These subgroup comparisons will address one aspect of
 predictive fairness without attempting to establish whether either model
 is fair in a broader social or ethical sense.
 
-</div>
-
-<div class="section level2">
-
 ## 2. Research Questions
-
-<div class="section level3">
 
 ### Vignette 1: NHANES — Blood Pressure Prediction
 
@@ -51,10 +41,6 @@ I will estimate the adjusted association between BMI and elevated
 measured blood pressure using Logistic Regression. I will then compare
 Logistic Regression and Random Forest in predicting this outcome and
 examine whether false negative rates differ across age and sex groups.
-
-</div>
-
-<div class="section level3">
 
 ### Vignette 2: CDC — Geographic Patterns and Firearm Mortality
 
@@ -68,15 +54,7 @@ firearm mortality. I will then evaluate the classification performance
 of Logistic Regression and Random Forest, including differences in
 prediction errors across regions.
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## 3. Data Sources and Study Variables
-
-<div class="section level3">
 
 ### 3.1 NHANES
 
@@ -89,14 +67,14 @@ older. Repeated participant IDs result from the resampling procedure
 used to account for unequal sampling probabilities in the original
 survey.
 
--   **Unit of analysis:** Individual participant
--   **Study population:** Adults aged 20 years or older
--   **Primary exposure:** BMI (`BMI`), modeled continuously
--   **Outcome:** Elevated measured blood pressure, coded as a binary
-    variable
--   **Additional predictors:** Age (`Age`), sex (`Sex`), and smoking
-    history (`Smoke100`)
--   **Potential confounders:** Age, sex, and smoking history
+- **Unit of analysis:** Individual participant
+- **Study population:** Adults aged 20 years or older
+- **Primary exposure:** BMI (`BMI`), modeled continuously
+- **Outcome:** Elevated measured blood pressure, coded as a binary
+  variable
+- **Additional predictors:** Age (`Age`), sex (`Sex`), and smoking
+  history (`Smoke100`)
+- **Potential confounders:** Age, sex, and smoking history
 
 Elevated measured blood pressure will be defined as average systolic
 blood pressure (`BPSysAve`) ≥130 mmHg or average diastolic blood
@@ -117,10 +95,6 @@ complete observations, representing 4,424 unique participants.
 I will report the characteristics of the analysis sample and document
 exclusions resulting from missing measurements.
 
-</div>
-
-<div class="section level3">
-
 ### 3.2 CDC Firearm Mortality
 
 The second analysis will use `cdcfiremort`, provided in the BST260
@@ -132,16 +106,16 @@ states and Washington, D.C. It includes 12 observed years: 2005 and
 2014–2024. Each geographic unit has one record per year, with no missing
 values or duplicate state-year observations.
 
--   **Unit of analysis:** State-year
--   **Study population:** The 50 U.S. states and Washington, D.C.,
-    during the observed years
--   **Explanatory variables:** Calendar year (`YEAR`) and U.S. Census
-    region derived from `Location`
--   **Continuous outcome for descriptive analysis:** Firearm mortality
-    rate (`Death.Rate`)
--   **Binary outcome for classification:** Relatively high firearm
-    mortality
--   **Additional descriptive variable:** Firearm death count (`Deaths.`)
+- **Unit of analysis:** State-year
+- **Study population:** The 50 U.S. states and Washington, D.C., during
+  the observed years
+- **Explanatory variables:** Calendar year (`YEAR`) and U.S. Census
+  region derived from `Location`
+- **Continuous outcome for descriptive analysis:** Firearm mortality
+  rate (`Death.Rate`)
+- **Binary outcome for classification:** Relatively high firearm
+  mortality
+- **Additional descriptive variable:** Firearm death count (`Deaths.`)
 
 For the classification analysis, I will define relatively high mortality
 as a firearm death rate at or above the 75th percentile of the training
@@ -153,15 +127,7 @@ data rather than using an official public health risk threshold. I will
 report the cutoff and the number of observations in each outcome
 category.
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## 4. Statistical Analysis
-
-<div class="section level3">
 
 ### 4.1 Vignette 1: NHANES
 
@@ -204,8 +170,9 @@ focus on sensitivity and false negative rates, alongside ROC-AUC where
 sufficient outcome variation is available.
 
 I will report subgroup sample sizes and outcome frequencies to support
-interpretation of these comparisons. \#\#\# 4.2 Vignette 2: CDC Firearm
-Mortality
+interpretation of these comparisons.
+
+### 4.2 Vignette 2: CDC Firearm Mortality
 
 **Part A: Descriptive Epidemiology**
 
@@ -244,26 +211,22 @@ This validation design will assess performance for states excluded from
 model training. It will not be interpreted as an evaluation of
 future-year forecasting.
 
-</div>
-
-<div class="section level3">
-
 ### 4.3 Model Evaluation
 
 I will use the following measures to evaluate both classification tasks:
 
--   **ROC-AUC:** Discrimination between positive and negative
-    observations.
--   **Sensitivity:** Proportion of positive observations correctly
-    identified.
--   **Specificity:** Proportion of negative observations correctly
-    identified.
--   **False negative rate:** Proportion of positive observations
-    incorrectly classified as negative.
--   **Brier score:** Mean squared difference between predicted
-    probabilities and observed outcomes.
--   **Calibration plots:** Agreement between predicted probabilities and
-    observed outcome frequencies.
+- **ROC-AUC:** Discrimination between positive and negative
+  observations.
+- **Sensitivity:** Proportion of positive observations correctly
+  identified.
+- **Specificity:** Proportion of negative observations correctly
+  identified.
+- **False negative rate:** Proportion of positive observations
+  incorrectly classified as negative.
+- **Brier score:** Mean squared difference between predicted
+  probabilities and observed outcomes.
+- **Calibration plots:** Agreement between predicted probabilities and
+  observed outcome frequencies.
 
 Classification thresholds will be selected using training data and held
 fixed for evaluation on the corresponding test observations.
@@ -277,12 +240,6 @@ Predictor rankings will be compared using standardized Logistic
 Regression coefficients and Random Forest permutation importance.
 Because these measures represent different quantities, I will interpret
 their rankings rather than directly comparing their numerical values.
-
-</div>
-
-</div>
-
-<div class="section level2">
 
 ## 5. Confounding, Missing Data, and Uncertainty
 
@@ -311,10 +268,6 @@ for repeated participant IDs when estimating uncertainty, this approach
 does not fully account for the original complex survey design. I will
 distinguish analyses of the available sample from estimates intended to
 represent the U.S. adult population.
-
-</div>
-
-<div class="section level2">
 
 ## 6. Interpretation and Limitations
 
@@ -346,10 +299,6 @@ errors. They will not, by themselves, establish discrimination, explain
 the causes of observed disparities, or determine how public health
 resources should be allocated.
 
-</div>
-
-<div class="section level2">
-
 ## 7. Project Deliverables
 
 The final project will include:
@@ -372,54 +321,46 @@ I will develop reusable R functions for calculating classification
 metrics, summarizing subgroup performance, and organizing model
 comparison results.
 
-</div>
-
-<div class="section level2">
-
 ## 8. AI Use Disclosure
 
-I used ChatGPT (GPT-6.2) as a supplementary tool to review my proposal
-for spelling errors, check its alignment with the project requirements,
-and obtain guidance on bibliographic formatting and Quarto citation
-syntax. I also used it to review the relevance of academic references
-and suggest how to incorporate them into the Project Overview.
+I used ChatGPT (GPT-6.2) as a supplementary tool to check grammar and
+spelling, obtain R code examples, understand code syntax, and
+troubleshoot error messages. I also used it to review the project
+requirements, identify relevant literature, and revise the presentation
+of my proposal.
 
-Example prompts, translated or summarized in English, include:
+Examples of prompts, include:
 
--   “Please check my proposal for spelling errors without changing my
-    original wording.”
--   “Does my proposal meet the BST260 final project requirements?”
--   “Are these references relevant to my research questions and
-    consistent with the instructor’s requirements?”
--   “How do I create a BibTeX file and cite references in a Quarto
-    document?”
--   “Please help incorporate the references while maintaining my
-    original writing style.”
+- “Please check my Project Overview for grammatical and spelling errors
+  without changing my original wording.”
+- “Can you provide a BibTeX template for a journal article with authors,
+  publication year, journal name, and DOI?”
+- “How do I configure the YAML header in a Quarto document to include a
+  bibliography?”
+- “What is the difference between `NHANES` and `NHANESraw` in the NHANES
+  R package?”
+- “How can I use
+  [`duplicated()`](https://rdrr.io/r/base/duplicated.html) and
+  [`unique()`](https://rdrr.io/r/base/unique.html) in R to check for
+  repeated participant IDs?”
+- “Why does `dim(waterborne)` return NULL even though the dataset was
+  loaded successfully?”
 
-<div id="refs" class="references csl-bib-body hanging-indent"
-role="list">
-
-<div id="ref-Rees2022" class="csl-entry" role="listitem">
+Through this process, I developed a better understanding of data
+preparation, missing data handling, and model validation in R. I also
+learned how repeated observations can lead to data leakage and why
+training and test sets should be separated at the participant or
+geographic-unit level. Comparing discrimination, calibration, and false
+negative rates helped me understand the limitations of evaluating
+predictive models using accuracy alone.
 
 Rees, Chris A., Michael C. Monuteaux, Isabella Steidley, et al. 2022.
 “Trends and Disparities in Firearm Fatalities in the United States,
 1990-2021.” *JAMA Network Open* 5 (11): e2244221.
 <https://doi.org/10.1001/jamanetworkopen.2022.44221>.
 
-</div>
-
-<div id="ref-Roka2015" class="csl-entry" role="listitem">
-
 Roka, Ranjana, Akihiko Michimi, and Gretchen Macy. 2015. “Associations
 Between Hypertension and Body Mass Index and Waist Circumference in u.s.
 Adults: A Comparative Analysis by Gender.” *High Blood Pressure &
 Cardiovascular Prevention* 22 (3): 265–73.
 <https://doi.org/10.1007/s40292-015-0106-3>.
-
-</div>
-
-</div>
-
-</div>
-
-</div>

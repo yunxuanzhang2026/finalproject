@@ -1254,17 +1254,19 @@ These results highlight the importance of evaluating multiple performance measur
 
 ## AI Use Disclosure
 
-ChatGPT also assisted with summarizing the existing results into an abstract and configuring collapsible code in accordance with the instructor’s updated project requirements.
-
-I used ChatGPT (GPT-6.2) as a supplementary tool to assist with writing, reviewing, and debugging R code, selecting statistical methods, and interpreting analysis results. I also used it to review the presentation of tables, figures, and written explanations.
+I used ChatGPT (GPT-6.2) as a supplementary tool to check grammar and spelling, obtain R code examples, understand statistical methods, troubleshoot error messages, and review the interpretation and presentation of my analysis results.
 
 Examples of prompts, translated or summarized in English, include:
 
-- "How can I assign states to Census regions in R?"
-- "How should I conduct state-level cross-validation?"
-- "How can I address quasi-complete separation in Logistic Regression?"
-- "How can I calculate state-level bootstrap confidence intervals?"
-- "Please help me interpret these results without overstating the findings."
+- "How can I use `state.name` and `state.region` to assign U.S. states to Census regions?"
+- "Why does assigning Census regions in R produce 144 missing values?"
+- "Can you provide an R code template for creating a state-level mortality map using `usmap::plot_usmap()`?"
+- "Why does the Logistic Regression model produce unusually large coefficients and standard errors when the Northeast has no positive observations?"
+- "What does `type = 'AS_mean'` mean when using `brglm2::brglmFit()`?"
+- "Why is the false negative rate undefined when a subgroup contains no positive observations?"
+- "How should I interpret bootstrap confidence intervals when some replicates return missing values?"
+- "Please check my discussion and conclusion for grammatical and spelling errors without changing my original wording."
+
+Through this analysis, I developed a better understanding of geographic data visualization, separation in Logistic Regression, and state-level cross-validation. I also learned why repeated observations from the same geographic unit should be kept together during model validation and bootstrap sampling. Comparing regional sensitivity and specificity helped me understand the trade-off between different types of classification errors and the limitations of subgroup analysis with small sample sizes.
 
 The R code was executed in RStudio, and the reported results were checked against the corresponding outputs.
-

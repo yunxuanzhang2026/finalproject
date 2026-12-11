@@ -161,8 +161,8 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">nhanes_complete</span><span class="op">$</span><span class="va">AgeGroup</span><span class="op">)</span></span></code></pre></div>
 </details><div class="cell-output cell-output-stdout">
 <pre><code>
-20&lt;U+2013&gt;39 40&lt;U+2013&gt;59          60+
-        2566         2604         1749 </code></pre>
+20–39 40–59   60+
+ 2566  2604  1749 </code></pre>
 </div>
 </div>
 </section><section class="level3"><h3 id="data-quality-checks">Data Quality Checks<a class="anchor" aria-label="anchor" href="#data-quality-checks"></a>
@@ -172,50 +172,50 @@
 <code class="sourceCode R"><span><span class="co"># Examine zero diastolic blood pressure values</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">nhanes_complete</span>, <span class="va">BPDiaAve</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 </details><div class="cell-output cell-output-stdout">
-<pre><code>        ID Age    Sex   BMI BPSysAve BPDiaAve Smoke100 ElevatedBP     AgeGroup
-33   51711  59 female 25.79      150        0       No          1 40&lt;U+2013&gt;59
-34   51711  59 female 25.79      150        0       No          1 40&lt;U+2013&gt;59
-599  52842  77 female 33.41      159        0       No          1          60+
-942  53529  57 female 23.81       97        0      Yes          0 40&lt;U+2013&gt;59
-1026 53724  59 female 45.96      129        0       No          0 40&lt;U+2013&gt;59
-1188 54082  28 female 34.22      107        0       No          0 20&lt;U+2013&gt;39
-1727 55194  75 female 42.75      100        0       No          0          60+
-1849 55473  54   male 40.12      135        0       No          1 40&lt;U+2013&gt;59
-2915 57777  80 female 19.81      134        0      Yes          1          60+
-3044 58032  67 female 24.56      153        0       No          1          60+
-3082 58115  79 female 26.91      150        0       No          1          60+
-3223 58414  80   male 24.37      148        0       No          1          60+
-3571 59111  80 female 26.01      117        0       No          0          60+
-4892 61908  68 female 29.82      139        0       No          1          60+
-4990 62138  20   male 25.28      106        0       No          0 20&lt;U+2013&gt;39
-5358 62840  60   male 35.80      127        0      Yes          0          60+
-5508 63097  70   male 21.60      126        0      Yes          0          60+
-5509 63097  70   male 21.60      126        0      Yes          0          60+
-6124 64298  68 female 33.50      135        0       No          1          60+
-6706 65510  65 female 20.50      116        0       No          0          60+
-8609 69237  49 female 33.30      120        0       No          0 40&lt;U+2013&gt;59
-8701 69425  66 female 27.50      122        0       No          0          60+
-9349 70664  70 female 33.10      152        0      Yes          1          60+</code></pre>
+<pre><code>        ID Age    Sex   BMI BPSysAve BPDiaAve Smoke100 ElevatedBP AgeGroup
+33   51711  59 female 25.79      150        0       No          1    40–59
+34   51711  59 female 25.79      150        0       No          1    40–59
+599  52842  77 female 33.41      159        0       No          1      60+
+942  53529  57 female 23.81       97        0      Yes          0    40–59
+1026 53724  59 female 45.96      129        0       No          0    40–59
+1188 54082  28 female 34.22      107        0       No          0    20–39
+1727 55194  75 female 42.75      100        0       No          0      60+
+1849 55473  54   male 40.12      135        0       No          1    40–59
+2915 57777  80 female 19.81      134        0      Yes          1      60+
+3044 58032  67 female 24.56      153        0       No          1      60+
+3082 58115  79 female 26.91      150        0       No          1      60+
+3223 58414  80   male 24.37      148        0       No          1      60+
+3571 59111  80 female 26.01      117        0       No          0      60+
+4892 61908  68 female 29.82      139        0       No          1      60+
+4990 62138  20   male 25.28      106        0       No          0    20–39
+5358 62840  60   male 35.80      127        0      Yes          0      60+
+5508 63097  70   male 21.60      126        0      Yes          0      60+
+5509 63097  70   male 21.60      126        0      Yes          0      60+
+6124 64298  68 female 33.50      135        0       No          1      60+
+6706 65510  65 female 20.50      116        0       No          0      60+
+8609 69237  49 female 33.30      120        0       No          0    40–59
+8701 69425  66 female 27.50      122        0       No          0      60+
+9349 70664  70 female 33.10      152        0      Yes          1      60+</code></pre>
 </div>
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Examine unusually high BMI values</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">nhanes_complete</span>, <span class="va">BMI</span> <span class="op">&gt;</span> <span class="fl">60</span><span class="op">)</span></span></code></pre></div>
 </details><div class="cell-output cell-output-stdout">
-<pre><code>        ID Age    Sex   BMI BPSysAve BPDiaAve Smoke100 ElevatedBP     AgeGroup
-345  52315  52 female 81.25      111       77       No          0 40&lt;U+2013&gt;59
-346  52315  52 female 81.25      111       77       No          0 40&lt;U+2013&gt;59
-1070 53834  70 female 63.89      124       88      Yes          1          60+
-1365 54461  72 female 65.19      160       75       No          1          60+
-1896 55580  60 female 66.96      134       63       No          1          60+
-3786 59522  37   male 63.91       92       64      Yes          0 20&lt;U+2013&gt;39
-3787 59522  37   male 63.91       92       64      Yes          0 20&lt;U+2013&gt;39
-3866 59688  39 female 67.83      124       75      Yes          0 20&lt;U+2013&gt;39
-4573 61236  22 female 61.01      103       64      Yes          0 20&lt;U+2013&gt;39
-4812 61693  33 female 68.63      119       78       No          0 20&lt;U+2013&gt;39
-8099 68256  46 female 62.80      148       87       No          1 40&lt;U+2013&gt;59
-8598 69207  30 female 69.00      108       72       No          0 20&lt;U+2013&gt;39
-9044 70026  31   male 63.30      132       84       No          1 20&lt;U+2013&gt;39
-9257 70466  25 female 80.60      132       80       No          1 20&lt;U+2013&gt;39</code></pre>
+<pre><code>        ID Age    Sex   BMI BPSysAve BPDiaAve Smoke100 ElevatedBP AgeGroup
+345  52315  52 female 81.25      111       77       No          0    40–59
+346  52315  52 female 81.25      111       77       No          0    40–59
+1070 53834  70 female 63.89      124       88      Yes          1      60+
+1365 54461  72 female 65.19      160       75       No          1      60+
+1896 55580  60 female 66.96      134       63       No          1      60+
+3786 59522  37   male 63.91       92       64      Yes          0    20–39
+3787 59522  37   male 63.91       92       64      Yes          0    20–39
+3866 59688  39 female 67.83      124       75      Yes          0    20–39
+4573 61236  22 female 61.01      103       64      Yes          0    20–39
+4812 61693  33 female 68.63      119       78       No          0    20–39
+8099 68256  46 female 62.80      148       87       No          1    40–59
+8598 69207  30 female 69.00      108       72       No          0    20–39
+9044 70026  31   male 63.30      132       84       No          1    20–39
+9257 70466  25 female 80.60      132       80       No          1    20–39</code></pre>
 </div>
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check the number of affected records</span></span>
@@ -642,7 +642,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">BMI (per 1 kg/m&lt;U+00B2&gt;)</td>
+<td style="text-align: left;">BMI (per 1 kg/m²)</td>
 <td style="text-align: right;">1.0405</td>
 <td style="text-align: right;">1.0286</td>
 <td style="text-align: right;">1.0524</td>
@@ -1556,12 +1556,12 @@ Confusion matrix:
 <table class="table caption-top">
 <caption>Table 5. Model performance by age group.</caption>
 <colgroup>
-<col style="width: 15%">
-<col style="width: 10%">
+<col style="width: 16%">
+<col style="width: 4%">
 <col style="width: 6%">
 <col style="width: 10%">
 <col style="width: 7%">
-<col style="width: 8%">
+<col style="width: 9%">
 <col style="width: 5%">
 <col style="width: 7%">
 <col style="width: 9%">
@@ -1586,7 +1586,7 @@ Confusion matrix:
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Logistic Regression</td>
-<td style="text-align: left;">20&lt;U+2013&gt;39</td>
+<td style="text-align: left;">20–39</td>
 <td style="text-align: right;">524</td>
 <td style="text-align: right;">344</td>
 <td style="text-align: right;">99</td>
@@ -1600,7 +1600,7 @@ Confusion matrix:
 </tr>
 <tr class="even">
 <td style="text-align: left;">Logistic Regression</td>
-<td style="text-align: left;">40&lt;U+2013&gt;59</td>
+<td style="text-align: left;">40–59</td>
 <td style="text-align: right;">516</td>
 <td style="text-align: right;">318</td>
 <td style="text-align: right;">208</td>
@@ -1628,7 +1628,7 @@ Confusion matrix:
 </tr>
 <tr class="even">
 <td style="text-align: left;">Random Forest</td>
-<td style="text-align: left;">20&lt;U+2013&gt;39</td>
+<td style="text-align: left;">20–39</td>
 <td style="text-align: right;">524</td>
 <td style="text-align: right;">344</td>
 <td style="text-align: right;">99</td>
@@ -1642,7 +1642,7 @@ Confusion matrix:
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Random Forest</td>
-<td style="text-align: left;">40&lt;U+2013&gt;59</td>
+<td style="text-align: left;">40–59</td>
 <td style="text-align: right;">516</td>
 <td style="text-align: right;">318</td>
 <td style="text-align: right;">208</td>
@@ -2361,18 +2361,20 @@ Confusion matrix:
 <p>These findings illustrate the importance of evaluating discrimination, calibration, and subgroup classification errors together rather than relying on overall predictive performance alone.</p>
 </section><section class="level2"><h2 id="ai-use-disclosure">AI Use Disclosure<a class="anchor" aria-label="anchor" href="#ai-use-disclosure"></a>
 </h2>
-<p>ChatGPT also assisted with summarizing the existing results into an abstract and configuring collapsible code in accordance with the instructor’s updated project requirements.</p>
-<p>I used ChatGPT (GPT-6.2) as a supplementary tool to assist with writing, reviewing, and debugging R code, selecting statistical methods, and interpreting analysis results. I also used it to revise the presentation of tables, figures, and written explanations.</p>
-<p>The R code was executed in RStudio, and the reported results were checked against the corresponding outputs.</p>
+<p>I used ChatGPT (GPT-6.2) as a supplementary tool to check grammar and spelling, obtain R code examples, understand statistical methods, troubleshoot error messages, and review the interpretation and presentation of my analysis results.</p>
 <p>Examples of prompts, translated or summarized in English, include:</p>
 <ul>
-<li>“How should I handle repeated participant IDs in the NHANES dataset?”</li>
-<li>“How can I calculate cluster-robust standard errors in R?”</li>
-<li>“How can I compare Logistic Regression and Random Forest using participant-level cross-validation?”</li>
-<li>“Please help me identify and resolve errors in my R code.”</li>
-<li>“How should I interpret these statistical results without overstating the findings?”</li>
-<li>“Please revise the wording while maintaining my original writing style.”</li>
+<li>“How can I use <code><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases()</a></code> to identify records with missing values?”</li>
+<li>“Can you provide an R code template for calculating cluster-robust standard errors using <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>?”</li>
+<li>“How can I check whether the same participant ID appears in both the training and test sets?”</li>
+<li>“What does the <code>mtry</code> parameter in Random Forest represent?”</li>
+<li>“How do I use <code><a href="https://rdrr.io/pkg/pROC/man/coords.html" class="external-link">pROC::coords()</a></code> to select a classification threshold based on the Youden Index?”</li>
+<li>“Why does R return the error <code>object 'bootstrap_ci' not found</code>, and how can I resolve it?”</li>
+<li>“How should I interpret a confidence interval that includes zero?”</li>
+<li>“Please check my results section for grammatical and spelling errors without changing my original wording.”</li>
 </ul>
+<p>Through this analysis, I learned how repeated participant records can affect statistical inference and model validation. I developed a better understanding of participant-level cross-validation, cluster-robust standard errors, and bootstrap confidence intervals. I also learned that a model with higher overall accuracy or ROC-AUC may still have higher false negative rates within specific demographic groups.</p>
+<p>The R code was executed in RStudio, and the reported results were checked against the corresponding outputs.</p>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Roka2015" class="csl-entry" role="listitem">
 Roka, Ranjana, Akihiko Michimi, and Gretchen Macy. 2015. <span>“Associations Between Hypertension and Body Mass Index and Waist Circumference in u.s. Adults: A Comparative Analysis by Gender.”</span> <em>High Blood Pressure &amp; Cardiovascular Prevention</em> 22 (3): 265–73. <a href="https://doi.org/10.1007/s40292-015-0106-3" class="external-link">https://doi.org/10.1007/s40292-015-0106-3</a>.

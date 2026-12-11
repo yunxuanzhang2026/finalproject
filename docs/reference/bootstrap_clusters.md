@@ -1,47 +1,23 @@
-<div id="main" class="col-md-9" role="main">
-
 # Generate a cluster bootstrap sample
-
-<div class="ref-description section level2">
 
 Generate a cluster bootstrap sample
 
-</div>
-
-<div class="section level2">
-
 ## Usage
-
-<div class="sourceCode">
 
 ``` r
 bootstrap_clusters(data, cluster_var)
 ```
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## Arguments
 
--   data:
+- data:
 
-    A data frame.
+  A data frame.
 
--   cluster\_var:
+- cluster_var:
 
-    Name of the cluster identifier variable.
-
-</div>
-
-<div class="section level2">
+  Name of the cluster identifier variable.
 
 ## Value
 
 A bootstrap sample retaining all records within each sampled cluster.
-
-</div>
-
-</div>

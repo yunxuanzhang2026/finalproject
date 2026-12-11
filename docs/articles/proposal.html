@@ -140,7 +140,9 @@
 <p><strong>Interpretability and Subgroup Performance</strong></p>
 <p>For Logistic Regression, I will examine coefficients and odds ratios, including standardized coefficients for comparing predictor rankings. For Random Forest, I will calculate permutation-based feature importance using held-out data.</p>
 <p>I will evaluate model performance separately by sex and across three age groups: 20–39, 40–59, and 60 years or older. The subgroup analysis will focus on sensitivity and false negative rates, alongside ROC-AUC where sufficient outcome variation is available.</p>
-<p>I will report subgroup sample sizes and outcome frequencies to support interpretation of these comparisons. ### 4.2 Vignette 2: CDC Firearm Mortality</p>
+<p>I will report subgroup sample sizes and outcome frequencies to support interpretation of these comparisons.</p>
+</section><section class="level3"><h3 id="vignette-2-cdc-firearm-mortality">4.2 Vignette 2: CDC Firearm Mortality<a class="anchor" aria-label="anchor" href="#vignette-2-cdc-firearm-mortality"></a>
+</h3>
 <p><strong>Part A: Descriptive Epidemiology</strong></p>
 <p>I will examine firearm mortality rates across states, Census regions, and observed years.</p>
 <p>The analysis will include annual distributions of state-level mortality rates, regional comparisons, and changes in mortality rates over time. I will also identify states with consistently elevated rates during the available observation periods.</p>
@@ -199,15 +201,17 @@
 <p>I will develop reusable R functions for calculating classification metrics, summarizing subgroup performance, and organizing model comparison results.</p>
 </section><section class="level2"><h2 id="ai-use-disclosure">8. AI Use Disclosure<a class="anchor" aria-label="anchor" href="#ai-use-disclosure"></a>
 </h2>
-<p>I used ChatGPT (GPT-6.2) as a supplementary tool to review my proposal for spelling errors, check its alignment with the project requirements, and obtain guidance on bibliographic formatting and Quarto citation syntax. I also used it to review the relevance of academic references and suggest how to incorporate them into the Project Overview.</p>
-<p>Example prompts, translated or summarized in English, include:</p>
+<p>I used ChatGPT (GPT-6.2) as a supplementary tool to check grammar and spelling, obtain R code examples, understand code syntax, and troubleshoot error messages. I also used it to review the project requirements, identify relevant literature, and revise the presentation of my proposal.</p>
+<p>Examples of prompts, include:</p>
 <ul>
-<li>“Please check my proposal for spelling errors without changing my original wording.”</li>
-<li>“Does my proposal meet the BST260 final project requirements?”</li>
-<li>“Are these references relevant to my research questions and consistent with the instructor’s requirements?”</li>
-<li>“How do I create a BibTeX file and cite references in a Quarto document?”</li>
-<li>“Please help incorporate the references while maintaining my original writing style.”</li>
+<li>“Please check my Project Overview for grammatical and spelling errors without changing my original wording.”</li>
+<li>“Can you provide a BibTeX template for a journal article with authors, publication year, journal name, and DOI?”</li>
+<li>“How do I configure the YAML header in a Quarto document to include a bibliography?”</li>
+<li>“What is the difference between <code>NHANES</code> and <code>NHANESraw</code> in the NHANES R package?”</li>
+<li>“How can I use <code><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated()</a></code> and <code><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique()</a></code> in R to check for repeated participant IDs?”</li>
+<li>“Why does <code>dim(waterborne)</code> return NULL even though the dataset was loaded successfully?”</li>
 </ul>
+<p>Through this process, I developed a better understanding of data preparation, missing data handling, and model validation in R. I also learned how repeated observations can lead to data leakage and why training and test sets should be separated at the participant or geographic-unit level. Comparing discrimination, calibration, and false negative rates helped me understand the limitations of evaluating predictive models using accuracy alone.</p>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Rees2022" class="csl-entry" role="listitem">
 Rees, Chris A., Michael C. Monuteaux, Isabella Steidley, et al. 2022. <span>“Trends and Disparities in Firearm Fatalities in the United States, 1990-2021.”</span> <em>JAMA Network Open</em> 5 (11): e2244221. <a href="https://doi.org/10.1001/jamanetworkopen.2022.44221" class="external-link">https://doi.org/10.1001/jamanetworkopen.2022.44221</a>.

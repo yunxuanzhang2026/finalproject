@@ -1,8 +1,4 @@
-<div id="main" class="col-md-9" role="main">
-
 # Geographic Patterns and Prediction of Firearm Mortality in the United States
-
-<div class="section level2">
 
 ## Abstract
 
@@ -19,10 +15,6 @@ limits interpretation. These results illustrate the importance of
 evaluating discrimination, calibration, and regional classification
 errors together.
 
-</div>
-
-<div class="section level2">
-
 ## Introduction
 
 This analysis examines geographic and temporal variation in firearm
@@ -35,10 +27,6 @@ state-years with relatively high firearm mortality rates, with
 particular attention to discrimination, calibration, and differences in
 classification errors across Census regions.
 
-</div>
-
-<div class="section level2">
-
 ## Data Source
 
 The analysis uses the `cdcfiremort` dataset provided in the BST260
@@ -50,19 +38,12 @@ and Washington, D.C., across 12 observed years: 2005 and 2014–2024. Each
 observation represents one state-year and includes the firearm mortality
 rate and number of firearm-related deaths.
 
-</div>
-
-<div class="section level2">
-
 ## Data Preparation
-
-<div class="cell">
 
 Code
 
-<div id="cb1" class="sourceCode cell-code">
-
 ``` r
+
 library(finalproject)
 
 data("cdcfiremort", package = "finalproject")
@@ -72,25 +53,14 @@ cdc_data <- cdcfiremort
 dim(cdc_data)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 612   5
-
-</div>
 
 Code
 
-<div id="cb3" class="sourceCode cell-code">
-
 ``` r
+
 str(cdc_data)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
     'data.frame':   612 obs. of  5 variables:
      $ YEAR      : int  2024 2024 2024 2024 2024 2024 2024 2024 2024 2024 ...
@@ -99,86 +69,49 @@ str(cdc_data)
      $ Deaths.   : int  1212 182 1331 638 2853 961 224 123 148 3191 ...
      $ URL       : chr  "/nchs/state-stats/states/al.html" "/nchs/state-stats/states/ak.html" "/nchs/state-stats/states/az.html" "/nchs/state-stats/states/ar.html" ...
 
-</div>
-
 Code
 
-<div id="cb5" class="sourceCode cell-code">
-
 ``` r
+
 sort(unique(cdc_data$YEAR))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
      [1] 2005 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024
-
-</div>
 
 Code
 
-<div id="cb7" class="sourceCode cell-code">
-
 ``` r
+
 length(unique(cdc_data$Location))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 51
-
-</div>
 
 Code
 
-<div id="cb9" class="sourceCode cell-code">
-
 ``` r
+
 colSums(is.na(cdc_data))
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
           YEAR   Location Death.Rate    Deaths.        URL
              0          0          0          0          0 
 
-</div>
-
 Code
 
-<div id="cb11" class="sourceCode cell-code">
-
 ``` r
+
 sum(duplicated(cdc_data[c("YEAR", "Location")]))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 0
-
-</div>
-
-</div>
-
-<div class="section level3">
 
 ### Census Region Classification
 
-<div class="cell">
-
 Code
 
-<div id="cb13" class="sourceCode cell-code">
-
 ``` r
+
 # Create a state-to-region mapping
 region_map <- data.frame(
   Location = state.name,
@@ -211,42 +144,24 @@ cdc_data$Region <- factor(
 sum(is.na(cdc_data$Region))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 0
-
-</div>
 
 Code
 
-<div id="cb15" class="sourceCode cell-code">
-
 ``` r
+
 table(cdc_data$Region)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
     Northeast   Midwest     South      West
           108       144       204       156 
 
-</div>
-
 Code
 
-<div id="cb17" class="sourceCode cell-code">
-
 ``` r
+
 table(cdc_data$YEAR, cdc_data$Region)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
            Northeast Midwest South West
       2005         9      12    17   13
@@ -262,110 +177,59 @@ table(cdc_data$YEAR, cdc_data$Region)
       2023         9      12    17   13
       2024         9      12    17   13
 
-</div>
-
-</div>
-
 States were assigned to four Census regions using the `state.name` and
 `state.region` objects in R. The original North Central category was
 renamed Midwest, and the District of Columbia was assigned to the South
 region.
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## Descriptive Analysis
-
-<div class="section level3">
 
 ### Overall Distribution of Firearm Mortality
 
-<div class="cell">
-
 Code
 
-<div id="cb19" class="sourceCode cell-code">
-
 ``` r
+
 summary(cdc_data$Death.Rate)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
        2.10   10.40   13.50   13.85   17.32   33.90 
 
-</div>
-
 Code
 
-<div id="cb21" class="sourceCode cell-code">
-
 ``` r
+
 sd(cdc_data$Death.Rate)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 5.719966
-
-</div>
 
 Code
 
-<div id="cb23" class="sourceCode cell-code">
-
 ``` r
+
 summary(cdc_data$Deaths.)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
        28.0   205.0   582.0   803.7  1097.5  4630.0 
 
-</div>
-
 Code
 
-<div id="cb25" class="sourceCode cell-code">
-
 ``` r
+
 sum(cdc_data$Deaths.)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 491849
-
-</div>
-
-</div>
-
-</div>
-
-<div class="section level3">
 
 ### Firearm Mortality by Census Region
 
-<div class="cell">
-
 Code
 
-<div id="cb27" class="sourceCode cell-code">
-
 ``` r
+
 regional_summary <- do.call(
   rbind,
   lapply(split(cdc_data, cdc_data$Region), function(d) {
@@ -390,10 +254,6 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
 | Region    | States | Records |  Mean |   SD | Median | Min |  Max |
 |:----------|-------:|--------:|------:|-----:|-------:|----:|-----:|
 | Northeast |      9 |     108 |  7.36 | 3.45 |   5.55 | 3.0 | 14.8 |
@@ -402,11 +262,7 @@ knitr::kable(
 | West      |     13 |     156 | 15.13 | 5.76 |  15.15 | 2.1 | 27.8 |
 
 Table 1. Descriptive statistics of firearm mortality rates by Census
-region.
-
-</div>
-
-</div>
+region. {.table .caption-top}
 
 The South had the highest mean firearm mortality rate (17.11), followed
 by the West (15.13), Midwest (12.72), and Northeast (7.36). The West had
@@ -417,19 +273,12 @@ These regional means are unweighted averages of state-level mortality
 rates and should not be interpreted as population-weighted regional
 mortality estimates.
 
-</div>
-
-<div class="section level3">
-
 ### Firearm Mortality by Year
-
-<div class="cell">
 
 Code
 
-<div id="cb28" class="sourceCode cell-code">
-
 ``` r
+
 annual_summary <- do.call(
   rbind,
   lapply(split(cdc_data, cdc_data$YEAR), function(d) {
@@ -453,10 +302,6 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
 | Year |  Mean |   SD | Median | Min |  Max | TotalDeaths |
 |-----:|------:|-----:|-------:|----:|-----:|------------:|
 | 2005 | 11.06 | 4.30 |   10.8 | 2.1 | 23.8 |       30694 |
@@ -472,11 +317,8 @@ knitr::kable(
 | 2023 | 15.51 | 6.45 |   14.8 | 3.7 | 30.6 |       46728 |
 | 2024 | 14.61 | 5.90 |   14.2 | 3.7 | 28.0 |       44447 |
 
-Table 2. Annual summary of firearm mortality rates and deaths.
-
-</div>
-
-</div>
+Table 2. Annual summary of firearm mortality rates and deaths. {.table
+.caption-top}
 
 The mean state-level firearm mortality rate increased from 11.45 in 2014
 to 16.52 in 2021. It subsequently decreased to 14.61 in 2024 but
@@ -486,25 +328,14 @@ Variation in mortality rates across geographic units also increased
 between 2014 and 2021. Observations are unavailable for 2006–2013,
 limiting interpretation of changes between 2005 and 2014.
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## Data Visualization
-
-<div class="section level3">
 
 ### Annual Firearm Mortality Rates
 
-<div class="cell">
-
 Code
 
-<div id="cb29" class="sourceCode cell-code">
-
 ``` r
+
 library(ggplot2)
 
 ggplot(annual_summary, aes(x = Year, y = Mean)) +
@@ -525,38 +356,19 @@ ggplot(annual_summary, aes(x = Year, y = Mean)) +
   theme_minimal()
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-<div>
-
 ![](cdc_analysis_files/figure-html/unnamed-chunk-6-1.png)
-
-</div>
-
-</div>
-
-</div>
 
 The mean state-level firearm mortality rate increased particularly
 between 2019 and 2021, followed by a decline through 2024. The 2005
 observation is shown separately because data are unavailable for the
 intervening years.
 
-</div>
-
-<div class="section level3">
-
 ### Distribution of Firearm Mortality by Region
-
-<div class="cell">
 
 Code
 
-<div id="cb30" class="sourceCode cell-code">
-
 ``` r
+
 ggplot(
   cdc_data,
   aes(x = Region, y = Death.Rate, fill = Region)
@@ -575,38 +387,19 @@ ggplot(
   theme(legend.position = "none")
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-<div>
-
 ![](cdc_analysis_files/figure-html/unnamed-chunk-7-1.png)
-
-</div>
-
-</div>
-
-</div>
 
 The distribution of firearm mortality rates differs across Census
 regions. The South has the highest median, while the Northeast has the
 lowest. The distributions overlap, indicating that firearm mortality
 rates also vary across states within the same region.
 
-</div>
-
-<div class="section level3">
-
 ### Regional Trends Over Time
-
-<div class="cell">
 
 Code
 
-<div id="cb31" class="sourceCode cell-code">
-
 ``` r
+
 regional_annual <- aggregate(
   Death.Rate ~ YEAR + Region,
   data = cdc_data,
@@ -638,38 +431,19 @@ ggplot(
   theme_minimal()
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-<div>
-
 ![](cdc_analysis_files/figure-html/unnamed-chunk-8-1.png)
-
-</div>
-
-</div>
-
-</div>
 
 The South had the highest mean state-level firearm mortality rate in
 each observed year, while the Northeast had the lowest. Mean rates
 increased across all four regions between 2019 and 2021, although the
 magnitude of change differed by region.
 
-</div>
-
-<div class="section level3">
-
 ### Geographic Distribution in 2024
-
-<div class="cell">
 
 Code
 
-<div id="cb32" class="sourceCode cell-code">
-
 ``` r
+
 library(usmap)
 
 map_data_2024 <- subset(
@@ -683,23 +457,12 @@ names(map_data_2024)[1] <- "state"
 nrow(map_data_2024)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 51
-
-</div>
-
-</div>
-
-<div class="cell">
 
 Code
 
-<div id="cb34" class="sourceCode cell-code">
-
 ``` r
+
 usmap::plot_usmap(
   regions = "states",
   data = map_data_2024,
@@ -718,19 +481,7 @@ usmap::plot_usmap(
   theme(legend.position = "right")
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-<div>
-
 ![](cdc_analysis_files/figure-html/unnamed-chunk-10-1.png)
-
-</div>
-
-</div>
-
-</div>
 
 Firearm mortality rates in 2024 varied substantially across states.
 Higher rates were observed in several Southern and Western states,
@@ -738,19 +489,12 @@ including Alaska, while lower rates were observed in parts of the
 Northeast. These geographic patterns are generally consistent with the
 regional differences observed across the study years.
 
-</div>
-
-<div class="section level3">
-
 ### States with Higher Average Mortality Rates
-
-<div class="cell">
 
 Code
 
-<div id="cb35" class="sourceCode cell-code">
-
 ``` r
+
 state_summary <- aggregate(
   Death.Rate ~ Location,
   data = cdc_data,
@@ -769,10 +513,6 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
 | Location             | Death.Rate |
 |:---------------------|-----------:|
 | Mississippi          |      24.32 |
@@ -787,11 +527,7 @@ knitr::kable(
 | District of Columbia |      19.22 |
 
 Table 3. Ten geographic units with the highest mean firearm mortality
-rates across observed years.
-
-</div>
-
-</div>
+rates across observed years. {.table .caption-top}
 
 Mississippi had the highest mean firearm mortality rate across the
 observed years (24.32), followed by Louisiana (23.27) and Alaska
@@ -799,19 +535,12 @@ observed years (24.32), followed by Louisiana (23.27) and Alaska
 the South and West. However, a high average mortality rate does not
 necessarily indicate consistently high mortality in every observed year.
 
-</div>
-
-<div class="section level3">
-
 ### Persistence of High Firearm Mortality
-
-<div class="cell">
 
 Code
 
-<div id="cb36" class="sourceCode cell-code">
-
 ``` r
+
 # Calculate the 75th percentile for each observed year
 annual_cutoffs <- aggregate(
   Death.Rate ~ YEAR,
@@ -861,10 +590,6 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
 | Location       | Region  | MeanRate | HighMortalityYears | ObservedYears | Proportion |
 |:---------------|:--------|---------:|-------------------:|--------------:|-----------:|
 | Mississippi    | South   |   24.325 |                 12 |            12 |      1.000 |
@@ -879,11 +604,7 @@ knitr::kable(
 | Missouri       | Midwest |   20.100 |                 11 |            12 |      0.917 |
 
 Table 4. Geographic units with persistent high firearm mortality across
-observed years.
-
-</div>
-
-</div>
+observed years. {.table .caption-top}
 
 Eight states had firearm mortality rates at or above the annual 75th
 percentile in all 12 observed years. Wyoming and Missouri reached this
@@ -894,25 +615,14 @@ South and West. South Carolina did not rank among the ten geographic
 units with the highest mean mortality rates but consistently remained at
 or above the annual threshold.
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## Predictive Modeling
-
-<div class="section level3">
 
 ### State-Level Train-Test Split
 
-<div class="cell">
-
 Code
 
-<div id="cb37" class="sourceCode cell-code">
-
 ``` r
+
 set.seed(260)
 
 state_data <- unique(
@@ -946,67 +656,39 @@ cdc_test <- subset(
 nrow(cdc_train)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 468
-
-</div>
 
 Code
 
-<div id="cb39" class="sourceCode cell-code">
-
 ``` r
+
 nrow(cdc_test)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 144
-
-</div>
 
 Code
 
-<div id="cb41" class="sourceCode cell-code">
-
 ``` r
+
 length(unique(cdc_train$Location))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 39
-
-</div>
 
 Code
 
-<div id="cb43" class="sourceCode cell-code">
-
 ``` r
+
 length(unique(cdc_test$Location))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 12
-
-</div>
 
 Code
 
-<div id="cb45" class="sourceCode cell-code">
-
 ``` r
+
 # Check for data leakage
 length(intersect(
   cdc_train$Location,
@@ -1014,68 +696,39 @@ length(intersect(
 ))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 0
-
-</div>
 
 Code
 
-<div id="cb47" class="sourceCode cell-code">
-
 ``` r
+
 # Geographic units by region
 table(unique(
   cdc_train[, c("Location", "Region")]
 )$Region)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     Northeast   Midwest     South      West
             7         9        13        10 
 
-</div>
-
 Code
 
-<div id="cb49" class="sourceCode cell-code">
-
 ``` r
+
 table(unique(
   cdc_test[, c("Location", "Region")]
 )$Region)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     Northeast   Midwest     South      West
             2         3         4         3 
 
-</div>
-
-</div>
-
-</div>
-
-<div class="section level3">
-
 ### Definition of High Firearm Mortality
-
-<div class="cell">
 
 Code
 
-<div id="cb51" class="sourceCode cell-code">
-
 ``` r
+
 mortality_cutoff <- as.numeric(
   quantile(cdc_train$Death.Rate, 0.75)
 )
@@ -1083,19 +736,12 @@ mortality_cutoff <- as.numeric(
 mortality_cutoff
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 16.7
-
-</div>
 
 Code
 
-<div id="cb53" class="sourceCode cell-code">
-
 ``` r
+
 cdc_train$HighMortality <- as.integer(
   cdc_train$Death.Rate >= mortality_cutoff
 )
@@ -1108,68 +754,39 @@ cdc_test$HighMortality <- as.integer(
 table(cdc_train$HighMortality)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
       0   1
     349 119 
 
-</div>
-
 Code
 
-<div id="cb55" class="sourceCode cell-code">
-
 ``` r
+
 prop.table(table(cdc_train$HighMortality))
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
             0         1
     0.7457265 0.2542735 
 
-</div>
-
 Code
 
-<div id="cb57" class="sourceCode cell-code">
-
 ``` r
+
 # Test outcome distribution
 table(cdc_test$HighMortality)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
      0  1
     81 63 
 
-</div>
-
 Code
 
-<div id="cb59" class="sourceCode cell-code">
-
 ``` r
+
 prop.table(table(cdc_test$HighMortality))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
          0      1
     0.5625 0.4375 
-
-</div>
-
-</div>
 
 The training set contains 468 records from 39 geographic units, while
 the test set contains 144 records from 12 geographic units. No
@@ -1183,19 +800,12 @@ The proportion of high-mortality records was higher in the test set
 (43.75%) than in the training set (25.43%). This difference reflects
 variation in mortality rates across the selected geographic units.
 
-</div>
-
-<div class="section level3">
-
 ### State-Level Cross-Validation
-
-<div class="cell">
 
 Code
 
-<div id="cb61" class="sourceCode cell-code">
-
 ``` r
+
 set.seed(260)
 
 cdc_train_units <- unique(
@@ -1224,10 +834,6 @@ table(
 )
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
         Northeast Midwest South West
       1         2       2     3    2
       2         2       2     3    2
@@ -1235,31 +841,21 @@ table(
       4         1       2     2    2
       5         1       1     2    2
 
-</div>
-
 Code
 
-<div id="cb63" class="sourceCode cell-code">
-
 ``` r
+
 # Record counts by fold
 table(cdc_train$Fold)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
       1   2   3   4   5
     108 108  96  84  72 
 
-</div>
-
 Code
 
-<div id="cb65" class="sourceCode cell-code">
-
 ``` r
+
 # Verify that each geographic unit belongs to one fold
 all(tapply(
   cdc_train$Fold,
@@ -1268,29 +864,14 @@ all(tapply(
 ))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] TRUE
-
-</div>
-
-</div>
-
-</div>
-
-<div class="section level3">
 
 ### Fold-Specific Outcome Thresholds
 
-<div class="cell">
-
 Code
 
-<div id="cb67" class="sourceCode cell-code">
-
 ``` r
+
 cdc_cv_check <- do.call(
   rbind,
   lapply(1:5, function(k) {
@@ -1321,23 +902,16 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
 | Fold | Threshold | TrainingRecords | ValidationRecords | TrainingPositive | ValidationPositive |
-|-----:|----------:|----------------:|------------------:|-----------------:|-------------------:|
-|    1 |    16.025 |             360 |               108 |               90 |                 45 |
-|    2 |    16.800 |             360 |               108 |               93 |                 23 |
-|    3 |    16.900 |             372 |                96 |               95 |                 15 |
-|    4 |    16.700 |             384 |                84 |               97 |                 22 |
-|    5 |    16.800 |             396 |                72 |              101 |                 15 |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 16.025 | 360 | 108 | 90 | 45 |
+| 2 | 16.800 | 360 | 108 | 93 | 23 |
+| 3 | 16.900 | 372 | 96 | 95 | 15 |
+| 4 | 16.700 | 384 | 84 | 97 | 22 |
+| 5 | 16.800 | 396 | 72 | 101 | 15 |
 
-Fold-specific mortality thresholds and outcome distributions.
-
-</div>
-
-</div>
+Fold-specific mortality thresholds and outcome distributions. {.table
+.caption-top style="width:100%;"}
 
 Five-fold cross-validation was conducted at the geographic-unit level,
 with all records from the same geographic unit assigned to the same
@@ -1345,26 +919,15 @@ fold. The mortality threshold was calculated separately from the
 training portion of each fold and applied to its corresponding
 validation observations.
 
-</div>
-
-<div class="section level3">
-
 ### Logistic Regression
-
-<div class="cell">
 
 Code
 
-<div id="cb68" class="sourceCode cell-code">
-
 ``` r
+
 # Examine outcome distribution by region
 table(cdc_train$Region, cdc_train$HighMortality)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
                  0  1
       Northeast 84  0
@@ -1372,13 +935,10 @@ table(cdc_train$Region, cdc_train$HighMortality)
       South     88 68
       West      79 41
 
-</div>
-
 Code
 
-<div id="cb70" class="sourceCode cell-code">
-
 ``` r
+
 # Fit bias-reduced Logistic Regression
 cdc_logit <- glm(
   HighMortality ~ YEAR + Region,
@@ -1390,10 +950,6 @@ cdc_logit <- glm(
 
 summary(cdc_logit)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
     Call:
     glm(formula = HighMortality ~ YEAR + Region, family = binomial,
@@ -1422,95 +978,50 @@ summary(cdc_logit)
     Type of estimator: AS_mean (mean bias-reducing adjusted score equations)
     Number of Fisher Scoring iterations: 4
 
-</div>
-
-</div>
-
 No high-mortality observations were present in the Northeast region of
 the training set, resulting in quasi-complete separation in the standard
 Logistic Regression model. Bias-reduced Logistic Regression was
 therefore used to obtain finite coefficient estimates while retaining
 the original predictors.
 
-</div>
-
-<div class="section level3">
-
 ### Random Forest Hyperparameter Tuning
-
-<div class="cell">
 
 Code
 
-<div id="cb72" class="sourceCode cell-code">
-
 ``` r
+
 library(randomForest)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stderr">
-
     randomForest 4.7-1.2
-
-</div>
-
-<div class="cell-output cell-output-stderr">
 
     Type rfNews() to see new features/changes/bug fixes.
 
-</div>
-
-<div class="cell-output cell-output-stderr">
-
     Attaching package: 'randomForest'
-
-</div>
-
-<div class="cell-output cell-output-stderr">
 
     The following object is masked from 'package:ggplot2':
 
         margin
 
-</div>
-
 Code
 
-<div id="cb77" class="sourceCode cell-code">
-
 ``` r
+
 library(pROC)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stderr">
-
     Type 'citation("pROC")' for a citation.
 
-</div>
-
-<div class="cell-output cell-output-stderr">
-
     Attaching package: 'pROC'
-
-</div>
-
-<div class="cell-output cell-output-stderr">
 
     The following objects are masked from 'package:stats':
 
         cov, smooth, var
 
-</div>
-
 Code
 
-<div id="cb81" class="sourceCode cell-code">
-
 ``` r
+
 set.seed(260)
 
 cdc_cv_results <- expand.grid(
@@ -1571,10 +1082,6 @@ for (i in seq_len(nrow(cdc_cv_results))) {
 cdc_cv_results
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
        mtry Fold       AUC
     1     1    1 0.8841270
     2     2    1 0.8901235
@@ -1587,17 +1094,10 @@ cdc_cv_results
     9     1    5 0.9292398
     10    2    5 0.9046784
 
-</div>
-
-</div>
-
-<div class="cell">
-
 Code
 
-<div id="cb83" class="sourceCode cell-code">
-
 ``` r
+
 cdc_cv_summary <- aggregate(
   AUC ~ mtry,
   data = cdc_cv_results,
@@ -1618,25 +1118,18 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
 | mtry |    AUC |     SD |
 |-----:|-------:|-------:|
 |    1 | 0.8035 | 0.1003 |
 |    2 | 0.8088 | 0.0849 |
 
 Random Forest performance across five state-level cross-validation
-folds.
-
-</div>
+folds. {.table .caption-top}
 
 Code
 
-<div id="cb84" class="sourceCode cell-code">
-
 ``` r
+
 cdc_best_mtry <- cdc_cv_summary$mtry[
   which.max(cdc_cv_summary$AUC)
 ]
@@ -1644,33 +1137,18 @@ cdc_best_mtry <- cdc_cv_summary$mtry[
 cdc_best_mtry
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 2
-
-</div>
-
-</div>
 
 Random Forest achieved a slightly higher mean cross-validation ROC-AUC
 with `mtry = 2` than with `mtry = 1` (0.8088 versus 0.8035). Therefore,
 `mtry = 2` was selected for the final model.
 
-</div>
-
-<div class="section level3">
-
 ### Final Random Forest Model
-
-<div class="cell">
 
 Code
 
-<div id="cb86" class="sourceCode cell-code">
-
 ``` r
+
 set.seed(260)
 
 cdc_rf <- randomForest(
@@ -1682,10 +1160,6 @@ cdc_rf <- randomForest(
 
 cdc_rf
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
     Call:
      randomForest(formula = factor(HighMortality) ~ YEAR + Region,      data = cdc_train, ntree = 500, mtry = cdc_best_mtry)
@@ -1699,23 +1173,12 @@ cdc_rf
     0 297 52   0.1489971
     1  79 40   0.6638655
 
-</div>
-
-</div>
-
-</div>
-
-<div class="section level3">
-
 ### Out-of-Fold Predictions
-
-<div class="cell">
 
 Code
 
-<div id="cb88" class="sourceCode cell-code">
-
 ``` r
+
 set.seed(260)
 
 cdc_oof_logit <- rep(NA_real_, nrow(cdc_train))
@@ -1779,113 +1242,63 @@ for (k in 1:5) {
 sum(is.na(cdc_oof_logit))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 0
-
-</div>
 
 Code
 
-<div id="cb90" class="sourceCode cell-code">
-
 ``` r
+
 sum(is.na(cdc_oof_rf))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 0
-
-</div>
 
 Code
 
-<div id="cb92" class="sourceCode cell-code">
-
 ``` r
+
 sum(is.na(cdc_oof_actual))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
     [1] 0
-
-</div>
 
 Code
 
-<div id="cb94" class="sourceCode cell-code">
-
 ``` r
+
 summary(cdc_oof_logit)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
          Min.   1st Qu.    Median      Mean   3rd Qu.      Max.
     0.0004594 0.0471982 0.2402726 0.2579356 0.4369769 0.7411859 
 
-</div>
-
 Code
 
-<div id="cb96" class="sourceCode cell-code">
-
 ``` r
+
 summary(cdc_oof_rf)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
      0.0000  0.0000  0.0500  0.2151  0.4480  0.9900 
 
-</div>
-
 Code
 
-<div id="cb98" class="sourceCode cell-code">
-
 ``` r
+
 table(cdc_oof_actual)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
     cdc_oof_actual
       0   1
     348 120 
 
-</div>
-
-</div>
-
-</div>
-
-<div class="section level3">
-
 ### Classification Threshold Selection
-
-<div class="cell">
 
 Code
 
-<div id="cb100" class="sourceCode cell-code">
-
 ``` r
+
 cdc_logit_threshold <- select_threshold(
   cdc_oof_actual,
   cdc_oof_logit
@@ -1897,17 +1310,10 @@ cdc_rf_threshold <- select_threshold(
 )
 ```
 
-</div>
-
-</div>
-
-<div class="cell">
-
 Code
 
-<div id="cb101" class="sourceCode cell-code">
-
 ``` r
+
 cdc_threshold_table <- rbind(
   cbind(
     Model = "Logistic Regression",
@@ -1927,21 +1333,13 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
 | Model               | threshold | sensitivity | specificity |
 |:--------------------|----------:|------------:|------------:|
 | Logistic Regression |    0.2892 |      0.7917 |      0.6753 |
 | Random Forest       |    0.0070 |      0.9583 |      0.5201 |
 
 Classification thresholds selected using state-level out-of-fold
-predictions.
-
-</div>
-
-</div>
+predictions. {.table .caption-top}
 
 Classification thresholds were selected by maximizing the Youden Index
 using state-level out-of-fold predictions. The selected thresholds were
@@ -1950,25 +1348,14 @@ Forest achieved higher sensitivity but lower specificity at its selected
 threshold. Both thresholds were held fixed for subsequent evaluation on
 the test set.
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## Model Evaluation
-
-<div class="section level3">
 
 ### Test Set Predictions
 
-<div class="cell">
-
 Code
 
-<div id="cb102" class="sourceCode cell-code">
-
 ``` r
+
 cdc_test$LogitProb <- predict(
   cdc_logit,
   newdata = cdc_test,
@@ -1984,53 +1371,27 @@ cdc_test$RFProb <- predict(
 summary(cdc_test$LogitProb)
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
          Min.   1st Qu.    Median      Mean   3rd Qu.      Max.
     0.0005441 0.0577648 0.2252000 0.2564789 0.4298130 0.6685665 
 
-</div>
-
 Code
 
-<div id="cb104" class="sourceCode cell-code">
-
 ``` r
+
 summary(cdc_test$RFProb)
 ```
-
-</div>
-
-<div class="cell-output cell-output-stdout">
 
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
      0.0000  0.0000  0.0340  0.2073  0.3930  0.9140 
 
-</div>
-
-</div>
-
-</div>
-
-<div class="section level3">
-
 ### Classification Metrics
-
-</div>
-
-<div class="section level3">
 
 ### Overall Model Performance
 
-<div class="cell">
-
 Code
 
-<div id="cb106" class="sourceCode cell-code">
-
 ``` r
+
 cdc_logit_metrics <- evaluate_model(
   cdc_test$HighMortality,
   cdc_test$LogitProb,
@@ -2062,20 +1423,13 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
 | Model               |    AUC | Accuracy | Sensitivity | Specificity |    FNR |  Brier |
 |:--------------------|-------:|---------:|------------:|------------:|-------:|-------:|
 | Logistic Regression | 0.8184 |   0.7500 |      0.6984 |      0.7901 | 0.3016 | 0.2123 |
 | Random Forest       | 0.7785 |   0.6944 |      0.8730 |      0.5556 | 0.1270 | 0.2670 |
 
 Table 5. Predictive performance on the held-out geographic units.
-
-</div>
-
-</div>
+{.table .caption-top}
 
 Logistic Regression achieved a higher ROC-AUC than Random Forest (0.8184
 versus 0.7785). It also achieved higher accuracy and specificity and a
@@ -2089,19 +1443,12 @@ non-high-mortality records were classified as positive.
 These results show that better overall discrimination does not
 necessarily correspond to a lower false negative rate.
 
-</div>
-
-<div class="section level3">
-
 ### ROC Curves
-
-<div class="cell">
 
 Code
 
-<div id="cb107" class="sourceCode cell-code">
-
 ``` r
+
 cdc_roc_logit <- pROC::roc(
   cdc_test$HighMortality,
   cdc_test$LogitProb,
@@ -2145,38 +1492,19 @@ pROC::ggroc(
   theme_minimal()
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-<div>
-
 ![](cdc_analysis_files/figure-html/unnamed-chunk-26-1.png)
-
-</div>
-
-</div>
-
-</div>
 
 Both models achieved discrimination above the random classification
 benchmark. Logistic Regression achieved a higher ROC-AUC than Random
 Forest (0.8184 versus 0.7785), indicating better overall discrimination
 on the held-out geographic units.
 
-</div>
-
-<div class="section level3">
-
 ### Model Calibration
-
-<div class="cell">
 
 Code
 
-<div id="cb108" class="sourceCode cell-code">
-
 ``` r
+
 cdc_calibration <- rbind(
   calibration_summary(
     cdc_test$HighMortality,
@@ -2217,19 +1545,7 @@ ggplot(
   theme_minimal()
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-<div>
-
 ![](cdc_analysis_files/figure-html/unnamed-chunk-27-1.png)
-
-</div>
-
-</div>
-
-</div>
 
 Both models tended to underestimate the probability of relatively high
 firearm mortality. This pattern may partly reflect the higher proportion
@@ -2237,21 +1553,12 @@ of high-mortality records in the test set than in the training set.
 Logistic Regression achieved a lower Brier score, although neither model
 showed consistently good calibration across the prediction range.
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## Regional Subgroup Performance
-
-<div class="cell">
 
 Code
 
-<div id="cb109" class="sourceCode cell-code">
-
 ``` r
+
 evaluate_regions <- function(
     data, prob_var, threshold, model_name) {
 
@@ -2282,17 +1589,10 @@ evaluate_regions <- function(
 }
 ```
 
-</div>
-
-</div>
-
-<div class="cell">
-
 Code
 
-<div id="cb110" class="sourceCode cell-code">
-
 ``` r
+
 cdc_region_performance <- rbind(
   evaluate_regions(
     cdc_test,
@@ -2316,26 +1616,18 @@ knitr::kable(
 )
 ```
 
-</div>
+| Model | Region | Records | GeographicUnits | Positive | Prevalence | AUC | Accuracy | Sensitivity | Specificity | FNR | Brier |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | Northeast | 24 | 2 | 0 | 0.0000 | NA | 1.0000 | NA | 1.0000 | NA | 0.0000 |
+| Logistic Regression | Midwest | 36 | 3 | 10 | 0.2778 | 0.6154 | 0.7222 | 0.0000 | 1.0000 | 1.0000 | 0.2285 |
+| Logistic Regression | South | 48 | 4 | 33 | 0.6875 | 0.6253 | 0.7292 | 0.9091 | 0.3333 | 0.0909 | 0.2675 |
+| Logistic Regression | West | 36 | 3 | 20 | 0.5556 | 0.6875 | 0.6389 | 0.7000 | 0.5625 | 0.3000 | 0.2639 |
+| Random Forest | Northeast | 24 | 2 | 0 | 0.0000 | NA | 1.0000 | NA | 1.0000 | NA | 0.0000 |
+| Random Forest | Midwest | 36 | 3 | 10 | 0.2778 | 0.5577 | 0.5833 | 0.5000 | 0.6154 | 0.5000 | 0.2641 |
+| Random Forest | South | 48 | 4 | 33 | 0.6875 | 0.6212 | 0.7292 | 0.9091 | 0.3333 | 0.0909 | 0.3314 |
+| Random Forest | West | 36 | 3 | 20 | 0.5556 | 0.6688 | 0.5556 | 1.0000 | 0.0000 | 0.0000 | 0.3622 |
 
-<div class="cell-output-display">
-
-| Model               | Region    | Records | GeographicUnits | Positive | Prevalence |    AUC | Accuracy | Sensitivity | Specificity |    FNR |  Brier |
-|:--------------------|:----------|--------:|----------------:|---------:|-----------:|-------:|---------:|------------:|------------:|-------:|-------:|
-| Logistic Regression | Northeast |      24 |               2 |        0 |     0.0000 |     NA |   1.0000 |          NA |      1.0000 |     NA | 0.0000 |
-| Logistic Regression | Midwest   |      36 |               3 |       10 |     0.2778 | 0.6154 |   0.7222 |      0.0000 |      1.0000 | 1.0000 | 0.2285 |
-| Logistic Regression | South     |      48 |               4 |       33 |     0.6875 | 0.6253 |   0.7292 |      0.9091 |      0.3333 | 0.0909 | 0.2675 |
-| Logistic Regression | West      |      36 |               3 |       20 |     0.5556 | 0.6875 |   0.6389 |      0.7000 |      0.5625 | 0.3000 | 0.2639 |
-| Random Forest       | Northeast |      24 |               2 |        0 |     0.0000 |     NA |   1.0000 |          NA |      1.0000 |     NA | 0.0000 |
-| Random Forest       | Midwest   |      36 |               3 |       10 |     0.2778 | 0.5577 |   0.5833 |      0.5000 |      0.6154 | 0.5000 | 0.2641 |
-| Random Forest       | South     |      48 |               4 |       33 |     0.6875 | 0.6212 |   0.7292 |      0.9091 |      0.3333 | 0.0909 | 0.3314 |
-| Random Forest       | West      |      36 |               3 |       20 |     0.5556 | 0.6688 |   0.5556 |      1.0000 |      0.0000 | 0.0000 | 0.3622 |
-
-Table 6. Model performance by Census region.
-
-</div>
-
-</div>
+Table 6. Model performance by Census region. {.table .caption-top}
 
 Both models showed differences in classification performance across
 Census regions. In the Midwest, Logistic Regression missed all 10
@@ -2353,17 +1645,12 @@ calculated for this region.
 These regional results should be interpreted with caution because each
 region contains only two to four held-out geographic units.
 
-<div class="section level3">
-
 ### False Negative Rates by Census Region
-
-<div class="cell">
 
 Code
 
-<div id="cb111" class="sourceCode cell-code">
-
 ``` r
+
 cdc_region_performance$Region <- factor(
   cdc_region_performance$Region,
   levels = c("Northeast", "Midwest", "South", "West")
@@ -2402,33 +1689,14 @@ ggplot(
   theme_minimal()
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-<div>
-
 ![](cdc_analysis_files/figure-html/unnamed-chunk-30-1.png)
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="section level3">
 
 ### Specificity by Census Region
 
-<div class="cell">
-
 Code
 
-<div id="cb112" class="sourceCode cell-code">
-
 ``` r
+
 ggplot(
   cdc_region_performance,
   aes(x = Region, y = Specificity, fill = Model)
@@ -2450,45 +1718,18 @@ ggplot(
   theme_minimal()
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-<div>
-
 ![](cdc_analysis_files/figure-html/unnamed-chunk-31-1.png)
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="section level2">
 
 ## Uncertainty Analysis
 
-<div class="section level3">
-
 ### State-Level Cluster Bootstrap
-
-</div>
-
-<div class="section level3">
 
 ### Overall Performance Differences
 
-<div class="cell">
-
 Code
 
-<div id="cb113" class="sourceCode cell-code">
-
 ``` r
+
 set.seed(260)
 
 B <- 1000
@@ -2526,26 +1767,15 @@ cdc_boot_results <- as.data.frame(
 colSums(is.na(cdc_boot_results))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
            Logit_AUC           RF_AUC   AUC_Difference   FNR_Difference
                    0                0                0                0
     Brier_Difference
                    0 
 
-</div>
-
-</div>
-
-<div class="cell">
-
 Code
 
-<div id="cb115" class="sourceCode cell-code">
-
 ``` r
+
 cdc_observed <- c(
   Logit_AUC = cdc_logit_metrics$AUC,
   RF_AUC = cdc_rf_metrics$AUC,
@@ -2582,24 +1812,16 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-| Metric            | Estimate | Lower95CI | Upper95CI |
-|:------------------|---------:|----------:|----------:|
-| Logit\_AUC        |   0.8184 |    0.6135 |    0.9895 |
-| RF\_AUC           |   0.7785 |    0.5944 |    0.9324 |
-| AUC\_Difference   |   0.0400 |    0.0050 |    0.0789 |
-| FNR\_Difference   |   0.1746 |    0.0326 |    0.3462 |
-| Brier\_Difference |  -0.0548 |   -0.0946 |   -0.0198 |
+| Metric           | Estimate | Lower95CI | Upper95CI |
+|:-----------------|---------:|----------:|----------:|
+| Logit_AUC        |   0.8184 |    0.6135 |    0.9895 |
+| RF_AUC           |   0.7785 |    0.5944 |    0.9324 |
+| AUC_Difference   |   0.0400 |    0.0050 |    0.0789 |
+| FNR_Difference   |   0.1746 |    0.0326 |    0.3462 |
+| Brier_Difference |  -0.0548 |   -0.0946 |   -0.0198 |
 
 Table 7. State-level bootstrap confidence intervals for model
-performance.
-
-</div>
-
-</div>
+performance. {.table .caption-top}
 
 The state-level bootstrap results supported the observed differences in
 model performance. Logistic Regression achieved a higher ROC-AUC, with a
@@ -2613,19 +1835,12 @@ with the fitted models and classification thresholds held fixed. The
 relatively small number of geographic units limits the interpretation of
 these results.
 
-</div>
-
-<div class="section level3">
-
 ### Regional False Negative Rate Differences
-
-<div class="cell">
 
 Code
 
-<div id="cb116" class="sourceCode cell-code">
-
 ``` r
+
 regional_fnr_gap <- function(data, prob_var, threshold) {
 
   midwest <- subset(
@@ -2647,17 +1862,10 @@ regional_fnr_gap <- function(data, prob_var, threshold) {
 }
 ```
 
-</div>
-
-</div>
-
-<div class="cell">
-
 Code
 
-<div id="cb117" class="sourceCode cell-code">
-
 ``` r
+
 bootstrap_regions <- function(data) {
 
   regional_data <- split(data, data$Region)
@@ -2702,24 +1910,13 @@ cdc_boot_gaps <- as.data.frame(t(cdc_boot_gaps))
 colSums(is.na(cdc_boot_gaps))
 ```
 
-</div>
-
-<div class="cell-output cell-output-stdout">
-
          Logit_Gap         RF_Gap Gap_Difference
                306            306            306 
 
-</div>
-
-</div>
-
-<div class="cell">
-
 Code
 
-<div id="cb119" class="sourceCode cell-code">
-
 ``` r
+
 lg_gap <- regional_fnr_gap(
   cdc_test,
   "LogitProb",
@@ -2759,22 +1956,14 @@ knitr::kable(
 )
 ```
 
-</div>
-
-<div class="cell-output-display">
-
-| Metric          | Estimate | ValidReplicates | Lower95CI | Upper95CI |
-|:----------------|---------:|----------------:|----------:|----------:|
-| Logit\_Gap      |   0.9091 |             694 |    0.8333 |       1.0 |
-| RF\_Gap         |   0.4091 |             694 |    0.3333 |       0.5 |
-| Gap\_Difference |   0.5000 |             694 |    0.5000 |       0.5 |
+| Metric         | Estimate | ValidReplicates | Lower95CI | Upper95CI |
+|:---------------|---------:|----------------:|----------:|----------:|
+| Logit_Gap      |   0.9091 |             694 |    0.8333 |       1.0 |
+| RF_Gap         |   0.4091 |             694 |    0.3333 |       0.5 |
+| Gap_Difference |   0.5000 |             694 |    0.5000 |       0.5 |
 
 Table 8. State-level bootstrap confidence intervals for regional false
-negative rate differences.
-
-</div>
-
-</div>
+negative rate differences. {.table .caption-top}
 
 The difference in false negative rates between the Midwest and South was
 0.9091 for Logistic Regression and 0.4091 for Random Forest.
@@ -2787,12 +1976,6 @@ The between-model difference remained constant across the valid
 bootstrap replicates. Given the small number of geographic units and the
 number of undefined estimates, these results should be interpreted as
 exploratory rather than as precise estimates of regional differences.
-
-</div>
-
-</div>
-
-<div class="section level2">
 
 ## Discussion
 
@@ -2811,10 +1994,6 @@ Census regions. Logistic Regression missed all high-mortality records in
 the Midwest, while Random Forest classified all records in the West as
 positive. These findings illustrate the trade-off between sensitivity
 and specificity across geographic groups.
-
-</div>
-
-<div class="section level2">
 
 ## Limitations
 
@@ -2841,10 +2020,6 @@ than prediction for future years.
 Differences in regional classification errors do not establish whether
 either model is fair in a broader social or ethical sense.
 
-</div>
-
-<div class="section level2">
-
 ## Conclusion
 
 Firearm mortality rates showed substantial geographic and temporal
@@ -2857,48 +2032,46 @@ performance measures and examining regional differences in
 classification errors rather than relying on overall predictive accuracy
 alone.
 
-</div>
-
-<div class="section level2">
-
 ## AI Use Disclosure
 
-ChatGPT also assisted with summarizing the existing results into an
-abstract and configuring collapsible code in accordance with the
-instructor’s updated project requirements.
-
-I used ChatGPT (GPT-6.2) as a supplementary tool to assist with writing,
-reviewing, and debugging R code, selecting statistical methods, and
-interpreting analysis results. I also used it to review the presentation
-of tables, figures, and written explanations.
+I used ChatGPT (GPT-6.2) as a supplementary tool to check grammar and
+spelling, obtain R code examples, understand statistical methods,
+troubleshoot error messages, and review the interpretation and
+presentation of my analysis results.
 
 Examples of prompts, translated or summarized in English, include:
 
--   “How can I assign states to Census regions in R?”
--   “How should I conduct state-level cross-validation?”
--   “How can I address quasi-complete separation in Logistic
-    Regression?”
--   “How can I calculate state-level bootstrap confidence intervals?”
--   “Please help me interpret these results without overstating the
-    findings.”
+- “How can I use `state.name` and `state.region` to assign U.S. states
+  to Census regions?”
+- “Why does assigning Census regions in R produce 144 missing values?”
+- “Can you provide an R code template for creating a state-level
+  mortality map using
+  [`usmap::plot_usmap()`](https://rdrr.io/pkg/usmap/man/plot_usmap.html)?”
+- “Why does the Logistic Regression model produce unusually large
+  coefficients and standard errors when the Northeast has no positive
+  observations?”
+- “What does `type = 'AS_mean'` mean when using
+  [`brglm2::brglmFit()`](https://rdrr.io/pkg/brglm2/man/brglmFit.html)?”
+- “Why is the false negative rate undefined when a subgroup contains no
+  positive observations?”
+- “How should I interpret bootstrap confidence intervals when some
+  replicates return missing values?”
+- “Please check my discussion and conclusion for grammatical and
+  spelling errors without changing my original wording.”
+
+Through this analysis, I developed a better understanding of geographic
+data visualization, separation in Logistic Regression, and state-level
+cross-validation. I also learned why repeated observations from the same
+geographic unit should be kept together during model validation and
+bootstrap sampling. Comparing regional sensitivity and specificity
+helped me understand the trade-off between different types of
+classification errors and the limitations of subgroup analysis with
+small sample sizes.
 
 The R code was executed in RStudio, and the reported results were
 checked against the corresponding outputs.
-
-<div id="refs" class="references csl-bib-body hanging-indent"
-role="list">
-
-<div id="ref-Rees2022" class="csl-entry" role="listitem">
 
 Rees, Chris A., Michael C. Monuteaux, Isabella Steidley, et al. 2022.
 “Trends and Disparities in Firearm Fatalities in the United States,
 1990-2021.” *JAMA Network Open* 5 (11): e2244221.
 <https://doi.org/10.1001/jamanetworkopen.2022.44221>.
-
-</div>
-
-</div>
-
-</div>
-
-</div>

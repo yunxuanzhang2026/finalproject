@@ -1,49 +1,23 @@
-<div id="main" class="col-md-9" role="main">
-
 # data from CDC on waterborne and foodborne illness events
-
-<div class="ref-description section level2">
 
 data from CDC on waterborne and foodborne illness events
 
-</div>
-
-<div class="section level2">
-
 ## Usage
-
-<div class="sourceCode">
 
 ``` r
 data(waterborne)
 ```
 
-</div>
-
-</div>
-
-<div class="section level2">
-
 ## Format
 
 An object of class `list` of length 66713.
-
-</div>
-
-<div class="section level2">
 
 ## Note
 
 The source is `https://data.cdc.gov/api/v3/views/5xkq-dg7x/query.json`
 Run the example to see metadata labels.
 
-</div>
-
-<div class="section level2">
-
 ## Examples
-
-<div class="sourceCode">
 
 ``` r
 data("waterborne", package="finalproject")
@@ -107,9 +81,3 @@ waterborne[[1]]
 #> [1] "Community"
 #> 
 ```
-
-</div>
-
-</div>
-
-</div>

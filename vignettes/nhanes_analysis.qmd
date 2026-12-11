@@ -1332,17 +1332,19 @@ These findings illustrate the importance of evaluating discrimination, calibrati
 
 ## AI Use Disclosure
 
-ChatGPT also assisted with summarizing the existing results into an abstract and configuring collapsible code in accordance with the instructor’s updated project requirements.
-
-I used ChatGPT (GPT-6.2) as a supplementary tool to assist with writing, reviewing, and debugging R code, selecting statistical methods, and interpreting analysis results. I also used it to revise the presentation of tables, figures, and written explanations.
-
-The R code was executed in RStudio, and the reported results were checked against the corresponding outputs.
+I used ChatGPT (GPT-6.2) as a supplementary tool to check grammar and spelling, obtain R code examples, understand statistical methods, troubleshoot error messages, and review the interpretation and presentation of my analysis results.
 
 Examples of prompts, translated or summarized in English, include:
 
-- "How should I handle repeated participant IDs in the NHANES dataset?"
-- "How can I calculate cluster-robust standard errors in R?"
-- "How can I compare Logistic Regression and Random Forest using participant-level cross-validation?"
-- "Please help me identify and resolve errors in my R code."
-- "How should I interpret these statistical results without overstating the findings?"
-- "Please revise the wording while maintaining my original writing style."
+- "How can I use `complete.cases()` to identify records with missing values?"
+- "Can you provide an R code template for calculating cluster-robust standard errors using `sandwich::vcovCL()`?"
+- "How can I check whether the same participant ID appears in both the training and test sets?"
+- "What does the `mtry` parameter in Random Forest represent?"
+- "How do I use `pROC::coords()` to select a classification threshold based on the Youden Index?"
+- "Why does R return the error `object 'bootstrap_ci' not found`, and how can I resolve it?"
+- "How should I interpret a confidence interval that includes zero?"
+- "Please check my results section for grammatical and spelling errors without changing my original wording."
+
+Through this analysis, I learned how repeated participant records can affect statistical inference and model validation. I developed a better understanding of participant-level cross-validation, cluster-robust standard errors, and bootstrap confidence intervals. I also learned that a model with higher overall accuracy or ROC-AUC may still have higher false negative rates within specific demographic groups.
+
+The R code was executed in RStudio, and the reported results were checked against the corresponding outputs.

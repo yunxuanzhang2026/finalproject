@@ -1,10 +1,4 @@
-<div id="main" class="col-md-9" role="main">
-
 # finalproject
-
-<div class="section level1">
-
-<div class="section level2">
 
 ## Beyond Accuracy: Comparing Interpretability and Fairness in Public Health Prediction
 
@@ -16,8 +10,6 @@ The comparison focuses on discrimination, calibration, predictor
 importance, and differences in classification errors across demographic
 and geographic groups.
 
-<div class="section level3">
-
 ### NHANES Analysis
 
 The first analysis examines the association between BMI and elevated
@@ -25,20 +17,12 @@ measured blood pressure among U.S. adults aged 20 years or older. Model
 performance is evaluated across age and sex groups, with particular
 attention to differences in false negative rates.
 
-</div>
-
-<div class="section level3">
-
 ### CDC Firearm Mortality Analysis
 
 The second analysis examines geographic and temporal variation in
 firearm mortality across U.S. states. The models are compared in their
 ability to identify state-years with relatively high firearm mortality
 rates.
-
-</div>
-
-<div class="section level3">
 
 ### Main Findings
 
@@ -58,84 +42,47 @@ while Random Forest had a lower false negative rate (0.1270 versus
 These findings highlight the importance of evaluating multiple aspects
 of predictive performance rather than relying on overall accuracy alone.
 
-</div>
-
-<div class="section level3">
-
 ### Reproducibility
 
 The project is organized as an R package and includes reproducible
 Quarto analysis documents and shared functions for model evaluation,
 threshold selection, calibration, and cluster bootstrap sampling.
 
-</div>
-
-<div class="section level3">
-
 ### Project Website
 
 [View the final project
 website](https://yunxuanzhang2026.github.io/finalproject/)
 
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div id="main" class="col-md-9" role="main">
-
 # Package index
-
-<div class="section level2">
 
 ## All functions
 
-</div>
-
-<div class="section level2">
-
--   `bootstrap_clusters()` : Generate a cluster bootstrap sample
--   `calibration_summary()` : Summarize predicted probability
-    calibration
--   `cdcfiremort` : data from CDC on rates of mortality by firearm by
-    state by year
--   `cdcmurd` : data from CDC on homicide rates by state by year
--   `evaluate_model()` : Evaluate binary classification performance
--   `gunleg` : data from RAND corporation on historical record of state
-    legislatures actions on firearms control
--   `select_threshold()` : Select a classification threshold using the
-    Youden Index
--   `waterborne` : data from CDC on waterborne and foodborne illness
-    events
-
-</div>
-
-</div>
-
-<div id="main" class="col-md-9" role="main">
+- [`bootstrap_clusters()`](https://yunxuanzhang2026.github.io/finalproject/reference/bootstrap_clusters.md)
+  : Generate a cluster bootstrap sample
+- [`calibration_summary()`](https://yunxuanzhang2026.github.io/finalproject/reference/calibration_summary.md)
+  : Summarize predicted probability calibration
+- [`cdcfiremort`](https://yunxuanzhang2026.github.io/finalproject/reference/cdcfiremort.md)
+  : data from CDC on rates of mortality by firearm by state by year
+- [`cdcmurd`](https://yunxuanzhang2026.github.io/finalproject/reference/cdcmurd.md)
+  : data from CDC on homicide rates by state by year
+- [`evaluate_model()`](https://yunxuanzhang2026.github.io/finalproject/reference/evaluate_model.md)
+  : Evaluate binary classification performance
+- [`gunleg`](https://yunxuanzhang2026.github.io/finalproject/reference/gunleg.md)
+  : data from RAND corporation on historical record of state
+  legislatures actions on firearms control
+- [`select_threshold()`](https://yunxuanzhang2026.github.io/finalproject/reference/select_threshold.md)
+  : Select a classification threshold using the Youden Index
+- [`waterborne`](https://yunxuanzhang2026.github.io/finalproject/reference/waterborne.md)
+  : data from CDC on waterborne and foodborne illness events
 
 # Articles
 
-<div class="section">
-
 ### All vignettes
 
-<div class="section-desc">
-
-</div>
-
--   [Geographic Patterns and Prediction of Firearm Mortality in the
-    United
-    States](https://yunxuanzhang2026.github.io/finalproject/articles/cdc_analysis.md):
--   [BMI and Elevated Blood Pressure in U.S.
-    Adults](https://yunxuanzhang2026.github.io/finalproject/articles/nhanes_analysis.md):
--   [Beyond Accuracy: Comparing Interpretability and Fairness in Public
-    Health
-    Prediction](https://yunxuanzhang2026.github.io/finalproject/articles/proposal.md):
-
-</div>
-
-</div>
+- [Geographic Patterns and Prediction of Firearm Mortality in the United
+  States](https://yunxuanzhang2026.github.io/finalproject/articles/cdc_analysis.md):
+- [BMI and Elevated Blood Pressure in U.S.
+  Adults](https://yunxuanzhang2026.github.io/finalproject/articles/nhanes_analysis.md):
+- [Beyond Accuracy: Comparing Interpretability and Fairness in Public
+  Health
+  Prediction](https://yunxuanzhang2026.github.io/finalproject/articles/proposal.md):
