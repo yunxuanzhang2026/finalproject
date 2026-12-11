@@ -1,4 +1,19 @@
-url: https://github.com/vjcitn/bst260project-template
+url: https://yunxuanzhang2026.github.io/finalproject/
+
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [home, articles, reference]
+    right: [github]
+  components:
+    articles:
+      text: Project
+      menu:
+      - text: Project Proposal
+        href: articles/proposal.html
+      - text: NHANES Analysis
+        href: articles/nhanes_analysis.html
+      - text: CDC Firearm Mortality Analysis
+        href: articles/cdc_analysis.html

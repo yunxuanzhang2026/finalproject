@@ -10,8 +10,24 @@ Description: This package contains code, data, and reports for the
     BST260 final project. It documents data sources and provides
     descriptive statistics and reproducible analyses of two datasets.
     The reports discuss findings, uncertainty, and limitations.
-Depends: R (>= 4.5.0)
-Suggests: knitr, testthat, rmarkdown, pkgdown
+Depends:
+    R (>= 4.5.0)
+Imports:
+    pROC
+Suggests:
+    NHANES,
+    ggplot2,
+    scales,
+    randomForest,
+    sandwich,
+    lmtest,
+    brglm2,
+    usmap,
+    knitr,
+    rmarkdown,
+    quarto,
+    pkgdown,
+    testthat
 License: Artistic-2.0
 VignetteBuilder: quarto
 Encoding: UTF-8

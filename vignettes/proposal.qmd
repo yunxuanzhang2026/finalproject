@@ -4,6 +4,10 @@ author: "Yunxuan Zhang"
 date: "2026-11-18"
 format: html
 bibliography: refs.bib
+vignette: >
+  %\VignetteIndexEntry{Project Proposal}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
 ---
 
 **To: BST260 Teaching Team, Fall 2026**

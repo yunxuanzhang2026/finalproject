@@ -1,13 +1,29 @@
+<div id="main" class="col-md-9" role="main">
+
 # Package index
+
+<div class="section level2">
 
 ## All functions
 
-- [`cdcfiremort`](https://github.com/vjcitn/bst260project-template/reference/cdcfiremort.md)
-  : data from CDC on rates of mortality by firearm by state by year
-- [`cdcmurd`](https://github.com/vjcitn/bst260project-template/reference/cdcmurd.md)
-  : data from CDC on homicide rates by state by year
-- [`gunleg`](https://github.com/vjcitn/bst260project-template/reference/gunleg.md)
-  : data from RAND corporation on historical record of state
-  legislatures actions on firearms control
-- [`waterborne`](https://github.com/vjcitn/bst260project-template/reference/waterborne.md)
-  : data from CDC on waterborne and foodborne illness events
+</div>
+
+<div class="section level2">
+
+-   `bootstrap_clusters()` : Generate a cluster bootstrap sample
+-   `calibration_summary()` : Summarize predicted probability
+    calibration
+-   `cdcfiremort` : data from CDC on rates of mortality by firearm by
+    state by year
+-   `cdcmurd` : data from CDC on homicide rates by state by year
+-   `evaluate_model()` : Evaluate binary classification performance
+-   `gunleg` : data from RAND corporation on historical record of state
+    legislatures actions on firearms control
+-   `select_threshold()` : Select a classification threshold using the
+    Youden Index
+-   `waterborne` : data from CDC on waterborne and foodborne illness
+    events
+
+</div>
+
+</div>

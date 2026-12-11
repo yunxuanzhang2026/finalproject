@@ -31,19 +31,17 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
-    <li><a class="dropdown-item" href="articles/stubs.html">Stubs for BST260 projects, 2026</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-project">
+<li><a class="dropdown-item" href="articles/proposal.html">Project Proposal</a></li>
+    <li><a class="dropdown-item" href="articles/nhanes_analysis.html">NHANES Analysis</a></li>
+    <li><a class="dropdown-item" href="articles/cdc_analysis.html">CDC Firearm Mortality Analysis</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
       </ul>
 <ul class="navbar-nav">
-<li class="nav-item"><form class="form-inline" role="search">
- <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
-</form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/yunxuanzhang2026/finalproject/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
@@ -55,10 +53,39 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="finalproject">finalproject<a class="anchor" aria-label="anchor" href="#finalproject"></a>
 </h1></div>
-<p>Instructions and template for projects for 2026 HSPH BST260</p>
-<p>Your project will be a working GitHub pages site that presents your interpretation of features of public health datasets.</p>
-<p>Please see <a href="https://vjcitn.github.io/bst260project-template/articles/instructions.html" class="external-link">instructions</a> to set up the infrastructure for your project and to learn about available datasets</p>
-<p>Please see <a href="https://vjcitn.github.io/bst260project-template/articles/stubs.html" class="external-link">project suggestion text</a> for some suggestions of how you might proceed with project work on selected datasets. More content will be added to this page in the near future.</p>
+<div class="section level2">
+<h2 id="beyond-accuracy-comparing-interpretability-and-fairness-in-public-health-prediction">Beyond Accuracy: Comparing Interpretability and Fairness in Public Health Prediction<a class="anchor" aria-label="anchor" href="#beyond-accuracy-comparing-interpretability-and-fairness-in-public-health-prediction"></a>
+</h2>
+<p><strong>Yunxuan Zhang | BST260, Fall 2026</strong></p>
+<p>This project examines the predictive performance and interpretability of Logistic Regression and Random Forest using two public health datasets. The comparison focuses on discrimination, calibration, predictor importance, and differences in classification errors across demographic and geographic groups.</p>
+<div class="section level3">
+<h3 id="nhanes-analysis">NHANES Analysis<a class="anchor" aria-label="anchor" href="#nhanes-analysis"></a>
+</h3>
+<p>The first analysis examines the association between BMI and elevated measured blood pressure among U.S. adults aged 20 years or older. Model performance is evaluated across age and sex groups, with particular attention to differences in false negative rates.</p>
+</div>
+<div class="section level3">
+<h3 id="cdc-firearm-mortality-analysis">CDC Firearm Mortality Analysis<a class="anchor" aria-label="anchor" href="#cdc-firearm-mortality-analysis"></a>
+</h3>
+<p>The second analysis examines geographic and temporal variation in firearm mortality across U.S. states. The models are compared in their ability to identify state-years with relatively high firearm mortality rates.</p>
+</div>
+<div class="section level3">
+<h3 id="main-findings">Main Findings<a class="anchor" aria-label="anchor" href="#main-findings"></a>
+</h3>
+<p>Logistic Regression achieved higher overall ROC-AUC and lower Brier scores in both analyses. However, better overall discrimination did not consistently correspond to lower false negative rates or smaller differences in classification errors across groups.</p>
+<p>The NHANES analysis found an adjusted BMI odds ratio of 1.041 (95% CI: 1.029–1.052). On the held-out participants, ROC-AUC was 0.7222 for Logistic Regression and 0.6913 for Random Forest. The CDC analysis found higher mean state-level mortality in the South than in other regions; on held-out geographic units, ROC-AUC was 0.8184 and 0.7785, respectively, while Random Forest had a lower false negative rate (0.1270 versus 0.3016).</p>
+<p>These findings highlight the importance of evaluating multiple aspects of predictive performance rather than relying on overall accuracy alone.</p>
+</div>
+<div class="section level3">
+<h3 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
+</h3>
+<p>The project is organized as an R package and includes reproducible Quarto analysis documents and shared functions for model evaluation, threshold selection, calibration, and cluster bootstrap sampling.</p>
+</div>
+<div class="section level3">
+<h3 id="project-website">Project Website<a class="anchor" aria-label="anchor" href="#project-website"></a>
+</h3>
+<p><a href="https://yunxuanzhang2026.github.io/finalproject/">View the final project website</a></p>
+</div>
+</div>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>

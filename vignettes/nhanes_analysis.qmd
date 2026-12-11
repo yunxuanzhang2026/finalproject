@@ -1,0 +1,1348 @@
+---
+title: "BMI and Elevated Blood Pressure in U.S. Adults"
+author: "Yunxuan Zhang"
+format:
+  html:
+    code-fold: true
+editor: visual
+bibliography: refs.bib
+vignette: >
+  %\VignetteIndexEntry{BMI and Elevated Blood Pressure in U.S. Adults}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Abstract
+
+Prediction models may perform well overall while missing positive observations in specific demographic groups. This analysis examines BMI and elevated measured blood pressure among U.S. adults using 6,919 complete NHANES records representing 4,424 unique participants. Higher BMI was associated with higher adjusted odds of elevated measured blood pressure (OR = 1.041, 95% CI: 1.029–1.052). On the held-out participants, Logistic Regression achieved a higher ROC-AUC (0.7222 versus 0.6913) and a lower Brier score than Random Forest. However, it showed a larger difference in false negative rates between the youngest and oldest age groups. These findings indicate that better overall discrimination does not necessarily correspond to smaller differences in classification errors.
+
+## Introduction
+
+This analysis examines the association between BMI and elevated measured blood pressure among U.S. adults aged 20 years or older. Previous research using NHANES data has examined this association and its variation by sex [@Roka2015]. I will compare Logistic Regression and Random Forest in terms of discrimination, calibration, predictor importance, and differences in classification errors across age and sex groups.
+
+## Data Source
+
+The data were obtained from the `NHANES` R package, version 2.1.4, which includes data from the 2009–2010 and 2011–2012 National Health and Nutrition Examination Survey cycles.
+
+The original survey data were collected by the National Center for Health Statistics (NCHS). The dataset used in this analysis was resampled for educational purposes to account for unequal sampling probabilities in the original survey.
+
+Further information about data collection, variable definitions, and survey design is available from the [CDC NHANES website](https://www.cdc.gov/nchs/nhanes/).
+
+## Data Preparation
+
+```{r}
+library(NHANES)
+library(finalproject)
+
+data("NHANES", package = "NHANES")
+
+nhanes_adults <- subset(NHANES, Age >= 20)
+
+vars <- c("ID", "Age", "Sex", "BMI",
+          "BPSysAve", "BPDiaAve", "Smoke100")
+
+nhanes_data <- nhanes_adults[, vars]
+
+dim(nhanes_data)
+```
+
+### Missing Data
+
+```{r}
+# Examine missing values
+colSums(is.na(nhanes_data))
+
+# Retain complete records
+nhanes_complete <- nhanes_data[complete.cases(nhanes_data), ]
+
+# Check analysis sample size
+nrow(nhanes_complete)
+length(unique(nhanes_complete$ID))
+```
+
+### Outcome Definition
+
+```{r}
+nhanes_complete$ElevatedBP <- ifelse(
+  nhanes_complete$BPSysAve >= 130 |
+    nhanes_complete$BPDiaAve >= 80,
+  1, 0
+)
+
+table(nhanes_complete$ElevatedBP)
+
+prop.table(table(nhanes_complete$ElevatedBP))
+```
+
+### Age Groups
+
+```{r}
+nhanes_complete$AgeGroup <- cut(
+  nhanes_complete$Age,
+  breaks = c(20, 40, 60, Inf),
+  labels = c("20–39", "40–59", "60+"),
+  right = FALSE
+)
+
+table(nhanes_complete$AgeGroup)
+```
+
+### Data Quality Checks
+
+```{r}
+# Examine zero diastolic blood pressure values
+subset(nhanes_complete, BPDiaAve == 0)
+
+# Examine unusually high BMI values
+subset(nhanes_complete, BMI > 60)
+
+# Check the number of affected records
+sum(nhanes_complete$BPDiaAve == 0)
+sum(nhanes_complete$BMI > 60)
+```
+
+## Descriptive Analysis
+
+### Continuous Variables
+
+```{r}
+continuous_vars <- c("Age", "BMI", "BPSysAve", "BPDiaAve")
+
+summary(nhanes_complete[, continuous_vars])
+```
+
+### Categorical Variables
+
+```{r}
+table(nhanes_complete$Sex)
+prop.table(table(nhanes_complete$Sex))
+
+table(nhanes_complete$Smoke100)
+prop.table(table(nhanes_complete$Smoke100))
+```
+
+### Characteristics by Blood Pressure Status
+
+```{r}
+aggregate(
+  cbind(Age, BMI) ~ ElevatedBP,
+  data = nhanes_complete,
+  FUN = mean
+)
+
+aggregate(
+  cbind(Age, BMI) ~ ElevatedBP,
+  data = nhanes_complete,
+  FUN = sd
+)
+
+table(nhanes_complete$Sex, nhanes_complete$ElevatedBP)
+
+table(nhanes_complete$Smoke100, nhanes_complete$ElevatedBP)
+```
+
+### Summary Table
+
+```{r}
+# Format continuous variables as mean (SD)
+mean_sd <- function(x) {
+  sprintf("%.2f (%.2f)", mean(x), sd(x))
+}
+
+# Format categorical variables as count (percentage)
+n_pct <- function(x) {
+  sprintf("%d (%.2f%%)", sum(x), 100 * mean(x))
+}
+
+# Separate observations by blood pressure status
+bp0 <- subset(nhanes_complete, ElevatedBP == 0)
+bp1 <- subset(nhanes_complete, ElevatedBP == 1)
+
+# Summarize sample characteristics
+summarize_sample <- function(d) {
+  c(
+    nrow(d),
+    mean_sd(d$Age),
+    mean_sd(d$BMI),
+    n_pct(d$Sex == "female"),
+    n_pct(d$Sex == "male"),
+    n_pct(d$Smoke100 == "Yes")
+  )
+}
+
+table1 <- data.frame(
+  Characteristic = c(
+    "Number of records",
+    "Age, mean (SD)",
+    "BMI, mean (SD)",
+    "Female, n (%)",
+    "Male, n (%)",
+    "Smoking history, n (%)"
+  ),
+  Overall = summarize_sample(nhanes_complete),
+  `Non-elevated BP` = summarize_sample(bp0),
+  `Elevated BP` = summarize_sample(bp1),
+  check.names = FALSE
+)
+
+knitr::kable(
+  table1,
+  caption = "Table 1. Characteristics of the NHANES analysis sample."
+)
+```
+
+## Data Visualization
+
+### BMI Distribution by Blood Pressure Status
+
+```{r}
+library(ggplot2)
+
+nhanes_complete$BPStatus <- factor(
+  nhanes_complete$ElevatedBP,
+  levels = c(0, 1),
+  labels = c("Non-elevated BP", "Elevated BP")
+)
+
+ggplot(nhanes_complete, aes(x = BMI, fill = BPStatus)) +
+  geom_density(alpha = 0.35) +
+  scale_fill_manual(values = c("#4E79A7", "#E15759")) +
+  labs(
+    title = "BMI Distribution by Blood Pressure Status",
+    x = "BMI (kg/m²)",
+    y = "Density",
+    fill = "Blood Pressure Status"
+  ) +
+  theme_minimal()
+```
+
+The BMI distribution is shifted toward higher values among observations with elevated measured blood pressure. However, the two distributions overlap substantially, suggesting that BMI alone may have limited ability to distinguish between the two outcome groups.
+
+### BMI and Elevated Measured Blood Pressure
+
+```{r}
+ggplot(nhanes_complete, aes(x = BMI, y = ElevatedBP)) +
+  geom_smooth(
+    method = "glm",
+    method.args = list(family = binomial),
+    formula = y ~ x,
+    se = FALSE,
+    color = "#4E79A7"
+  ) +
+  labs(
+    title = "BMI and Predicted Probability of Elevated Blood Pressure",
+    x = "BMI (kg/m²)",
+    y = "Predicted Probability"
+  ) +
+  theme_minimal()
+```
+
+The predicted probability of elevated measured blood pressure increases with BMI in the unadjusted Logistic Regression model. This association does not account for differences in age, sex, or smoking history. Predictions at extremely high BMI values should also be interpreted with caution because relatively few observations are available in this range.
+
+### Elevated Blood Pressure by Age and Sex
+
+```{r}
+subgroup_bp <- aggregate(
+  ElevatedBP ~ AgeGroup + Sex,
+  data = nhanes_complete,
+  FUN = mean
+)
+
+ggplot(subgroup_bp, aes(
+  x = AgeGroup,
+  y = ElevatedBP,
+  fill = Sex
+)) +
+  geom_col(position = "dodge", width = 0.65) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = c("#E15759", "#4E79A7")) +
+  labs(
+    title = "Elevated Blood Pressure by Age and Sex",
+    x = "Age Group",
+    y = "Proportion with Elevated BP",
+    fill = "Sex"
+  ) +
+  theme_minimal()
+```
+
+The proportion of observations with elevated measured blood pressure increases across age groups for both sexes. Males have higher proportions in the 20–39 and 40–59 age groups, while females have a slightly higher proportion in the 60+ age group. These differences suggest that age-specific patterns may be important when examining model performance across demographic groups.
+
+## Association Analysis
+
+### Multivariable Logistic Regression
+
+```{r}
+logit_assoc <- glm(
+  ElevatedBP ~ BMI + Age + Sex + Smoke100,
+  data = nhanes_complete,
+  family = binomial
+)
+
+summary(logit_assoc)
+```
+
+### Cluster-Robust Standard Errors
+
+```{r}
+library(sandwich)
+library(lmtest)
+
+cluster_vcov <- vcovCL(
+  logit_assoc,
+  cluster = nhanes_complete$ID
+)
+
+robust_results <- coeftest(
+  logit_assoc,
+  vcov. = cluster_vcov
+)
+
+robust_results
+```
+
+### Adjusted Odds Ratios
+
+```{r}
+beta <- coef(logit_assoc)
+robust_se <- sqrt(diag(cluster_vcov))
+
+or_table <- data.frame(
+  Predictor = names(beta),
+  OR = exp(beta),
+  Lower95CI = exp(beta - 1.96 * robust_se),
+  Upper95CI = exp(beta + 1.96 * robust_se),
+  P_value = robust_results[, 4]
+)
+
+# Exclude the intercept
+or_table <- or_table[-1, ]
+
+or_table$Predictor <- c(
+  "BMI (per 1 kg/m²)",
+  "Age (per year)",
+  "Male vs. Female",
+  "Smoking history (Yes vs. No)"
+)
+
+or_table$P_value <- format.pval(
+  or_table$P_value,
+  digits = 3,
+  eps = 0.001
+)
+knitr::kable(
+  or_table,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 2. Adjusted odds ratios with participant-clustered 95% confidence intervals."
+)
+```
+
+After adjusting for age, sex, and smoking history, higher BMI was associated with higher odds of elevated measured blood pressure (OR = 1.041, 95% CI: 1.029–1.052). Age and male sex were also positively associated with the outcome.
+
+The confidence interval for smoking history included 1, indicating limited evidence of an independent association in this model.
+
+Confidence intervals were calculated using standard errors clustered by participant ID to account for repeated records. These results describe associations within the analysis sample and should not be interpreted as causal effects.
+
+## Predictive Modeling
+
+### Participant-Level Train-Test Split
+
+```{r}
+set.seed(260)
+
+participant_data <- unique(
+  nhanes_complete[, c("ID", "ElevatedBP")]
+)
+
+train_ids <- unlist(
+  lapply(
+    split(participant_data$ID, participant_data$ElevatedBP),
+    function(ids) {
+      sample(ids, size = floor(0.8 * length(ids)))
+    }
+  )
+)
+
+train_data <- subset(nhanes_complete, ID %in% train_ids)
+test_data <- subset(nhanes_complete, !ID %in% train_ids)
+
+# Number of records
+nrow(train_data)
+nrow(test_data)
+
+# Number of unique participants
+length(unique(train_data$ID))
+length(unique(test_data$ID))
+
+# Check for data leakage
+length(intersect(train_data$ID, test_data$ID))
+
+# Outcome proportions
+prop.table(table(train_data$ElevatedBP))
+prop.table(table(test_data$ElevatedBP))
+```
+
+The training set contains 5,558 records representing 3,538 unique participants, while the test set contains 1,361 records representing 886 unique participants. No participant appears in both sets. The proportion of elevated measured blood pressure is similar between the training and test sets (35.48% and 34.24%, respectively).
+
+### Logistic Regression
+
+```{r}
+logit_pred <- glm(
+  ElevatedBP ~ BMI + Age + Sex + Smoke100,
+  data = train_data,
+  family = binomial
+)
+
+summary(logit_pred)
+```
+
+### Participant-Level Cross-Validation
+
+```{r}
+set.seed(260)
+
+train_participants <- unique(
+  train_data[, c("ID", "ElevatedBP")]
+)
+
+train_participants$Fold <- NA_integer_
+
+for (outcome in c(0, 1)) {
+  idx <- which(train_participants$ElevatedBP == outcome)
+
+  train_participants$Fold[idx] <- sample(
+    rep(1:5, length.out = length(idx))
+  )
+}
+
+train_data$Fold <- train_participants$Fold[
+  match(train_data$ID, train_participants$ID)
+]
+
+# Check participant-level fold distribution
+table(
+  train_participants$Fold,
+  train_participants$ElevatedBP
+)
+
+# Check record-level fold distribution
+table(train_data$Fold, train_data$ElevatedBP)
+
+# Verify that each participant belongs to only one fold
+all(tapply(
+  train_data$Fold,
+  train_data$ID,
+  function(x) length(unique(x)) == 1
+))
+```
+
+### Random Forest Hyperparameter Tuning
+
+```{r}
+library(randomForest)
+library(pROC)
+
+set.seed(260)
+
+mtry_values <- 1:4
+
+cv_results <- expand.grid(
+  mtry = mtry_values,
+  Fold = 1:5
+)
+
+cv_results$AUC <- NA_real_
+
+for (i in seq_len(nrow(cv_results))) {
+
+  k <- cv_results$Fold[i]
+  m <- cv_results$mtry[i]
+
+  cv_train <- subset(train_data, Fold != k)
+  cv_valid <- subset(train_data, Fold == k)
+
+  rf_cv <- randomForest(
+    factor(ElevatedBP) ~ BMI + Age + Sex + Smoke100,
+    data = cv_train,
+    ntree = 500,
+    mtry = m
+  )
+
+  cv_prob <- predict(
+    rf_cv,
+    newdata = cv_valid,
+    type = "prob"
+  )[, "1"]
+
+  cv_results$AUC[i] <- as.numeric(
+    auc(
+      roc(
+        cv_valid$ElevatedBP,
+        cv_prob,
+        levels = c(0, 1),
+        direction = "<",
+        quiet = TRUE
+      )
+    )
+  )
+}
+
+cv_results
+```
+
+```{r}
+cv_summary <- aggregate(
+  AUC ~ mtry,
+  data = cv_results,
+  FUN = mean
+)
+
+cv_summary$SD <- aggregate(
+  AUC ~ mtry,
+  data = cv_results,
+  FUN = sd
+)$AUC
+
+knitr::kable(
+  cv_summary,
+  digits = 4,
+  caption = "Random Forest performance across five cross-validation folds."
+)
+
+best_mtry <- cv_summary$mtry[
+  which.max(cv_summary$AUC)
+]
+
+best_mtry
+```
+
+Among the four values of `mtry` examined, `mtry = 1` achieved the highest mean cross-validation ROC-AUC (0.6838). This value was selected for the final Random Forest model. Hyperparameter selection was based entirely on the training data.
+
+### Final Random Forest Model
+
+```{r}
+set.seed(260)
+
+rf_pred <- randomForest(
+  factor(ElevatedBP) ~ BMI + Age + Sex + Smoke100,
+  data = train_data,
+  ntree = 500,
+  mtry = best_mtry
+)
+
+rf_pred
+```
+
+### Out-of-Fold Predictions
+
+```{r}
+set.seed(260)
+
+oof_logit <- rep(NA_real_, nrow(train_data))
+oof_rf <- rep(NA_real_, nrow(train_data))
+
+for (k in 1:5) {
+
+  valid_idx <- which(train_data$Fold == k)
+
+  cv_train <- train_data[-valid_idx, ]
+  cv_valid <- train_data[valid_idx, ]
+
+  # Logistic Regression
+  logit_cv <- glm(
+    ElevatedBP ~ BMI + Age + Sex + Smoke100,
+    data = cv_train,
+    family = binomial
+  )
+
+  oof_logit[valid_idx] <- predict(
+    logit_cv,
+    newdata = cv_valid,
+    type = "response"
+  )
+
+  # Random Forest
+  rf_cv <- randomForest(
+    factor(ElevatedBP) ~ BMI + Age + Sex + Smoke100,
+    data = cv_train,
+    ntree = 500,
+    mtry = best_mtry
+  )
+
+  oof_rf[valid_idx] <- predict(
+    rf_cv,
+    newdata = cv_valid,
+    type = "prob"
+  )[, "1"]
+}
+
+# Verify completeness
+sum(is.na(oof_logit))
+sum(is.na(oof_rf))
+
+summary(oof_logit)
+summary(oof_rf)
+```
+
+### Classification Threshold Selection
+
+```{r}
+
+logit_threshold <- select_threshold(
+  train_data$ElevatedBP,
+  oof_logit
+)
+
+rf_threshold <- select_threshold(
+  train_data$ElevatedBP,
+  oof_rf
+)
+
+logit_threshold
+rf_threshold
+```
+
+```{r}
+threshold_table <- rbind(
+  cbind(Model = "Logistic Regression", logit_threshold),
+  cbind(Model = "Random Forest", rf_threshold)
+)
+
+knitr::kable(
+  threshold_table,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Classification thresholds selected using out-of-fold predictions."
+)
+```
+
+Classification thresholds were selected by maximizing the Youden Index using out-of-fold predictions from the training data. The selected thresholds were 0.3153 for Logistic Regression and 0.0490 for Random Forest. These thresholds were held fixed for subsequent evaluation on the test set.
+
+## Model Evaluation
+
+### Test Set Predictions
+
+```{r}
+test_data$LogitProb <- predict(
+  logit_pred,
+  newdata = test_data,
+  type = "response"
+)
+
+test_data$RFProb <- predict(
+  rf_pred,
+  newdata = test_data,
+  type = "prob"
+)[, "1"]
+
+summary(test_data$LogitProb)
+summary(test_data$RFProb)
+```
+
+### Classification Metrics
+
+### Overall Model Performance
+
+```{r}
+logit_metrics <- evaluate_model(
+  test_data$ElevatedBP,
+  test_data$LogitProb,
+  logit_threshold$threshold
+)
+
+rf_metrics <- evaluate_model(
+  test_data$ElevatedBP,
+  test_data$RFProb,
+  rf_threshold$threshold
+)
+
+performance_table <- rbind(
+  cbind(Model = "Logistic Regression", logit_metrics),
+  cbind(Model = "Random Forest", rf_metrics)
+)
+
+knitr::kable(
+  performance_table,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 3. Predictive performance on the held-out test set."
+)
+```
+
+Logistic Regression achieved a higher ROC-AUC than Random Forest (0.7222 versus 0.6913). It also achieved higher accuracy and specificity and a lower Brier score. Random Forest had slightly higher sensitivity and a lower false negative rate.
+
+These results indicate that the model with better overall discrimination does not necessarily achieve a lower false negative rate at the selected classification threshold.
+
+### ROC Curves
+
+```{r}
+roc_logit <- pROC::roc(
+  test_data$ElevatedBP,
+  test_data$LogitProb,
+  levels = c(0, 1),
+  direction = "<",
+  quiet = TRUE
+)
+
+roc_rf <- pROC::roc(
+  test_data$ElevatedBP,
+  test_data$RFProb,
+  levels = c(0, 1),
+  direction = "<",
+  quiet = TRUE
+)
+
+pROC::ggroc(
+  list(
+    "Logistic Regression" = roc_logit,
+    "Random Forest" = roc_rf
+  ),
+  legacy.axes = TRUE,
+  linewidth = 1
+) +
+  geom_abline(
+    intercept = 0,
+    slope = 1,
+    linetype = "dashed",
+    color = "gray60"
+  ) +
+  scale_color_manual(
+    values = c("#4E79A7", "#E15759")
+  ) +
+  labs(
+    title = "ROC Curves on the Held-Out Test Set",
+    x = "False Positive Rate",
+    y = "True Positive Rate",
+    color = "Model"
+  ) +
+  coord_equal() +
+  theme_minimal()
+```
+
+Both models achieved discrimination above the random classification benchmark. Logistic Regression achieved a higher ROC-AUC than Random Forest, although the two ROC curves crossed at several points. This indicates that their relative classification performance varies across decision thresholds.
+
+### Model Calibration
+
+```{r}
+
+
+calibration_data <- rbind(
+  calibration_summary(
+    test_data$ElevatedBP,
+    test_data$LogitProb,
+    "Logistic Regression"
+  ),
+  calibration_summary(
+    test_data$ElevatedBP,
+    test_data$RFProb,
+    "Random Forest"
+  )
+)
+
+ggplot(
+  calibration_data,
+  aes(x = Predicted, y = Actual, color = Model)
+) +
+  geom_abline(
+    intercept = 0,
+    slope = 1,
+    linetype = "dashed",
+    color = "gray60"
+  ) +
+  geom_point(size = 2.5) +
+  geom_line(linewidth = 0.8) +
+  scale_color_manual(
+    values = c("#4E79A7", "#E15759")
+  ) +
+  labs(
+    title = "Calibration of Predicted Probabilities",
+    x = "Mean Predicted Probability",
+    y = "Observed Outcome Proportion",
+    color = "Model"
+  ) +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  theme_minimal()
+```
+
+The calibration plot shows that Logistic Regression generally produces predicted probabilities closer to the observed outcome proportions. Random Forest tends to underestimate the probability of elevated measured blood pressure across much of its prediction range. This pattern is consistent with its higher Brier score on the test set.
+
+## Subgroup Performance
+
+### Subgroup Evaluation Function
+
+```{r}
+evaluate_subgroups <- function(
+    data, group_var, prob_var, threshold, model_name) {
+
+  groups <- split(data, data[[group_var]])
+
+  results <- lapply(names(groups), function(g) {
+
+    d <- groups[[g]]
+
+    metrics <- evaluate_model(
+      d$ElevatedBP,
+      d[[prob_var]],
+      threshold
+    )
+
+    data.frame(
+      Model = model_name,
+      Group = g,
+      Records = nrow(d),
+      Participants = length(unique(d$ID)),
+      Positive = sum(d$ElevatedBP == 1),
+      Prevalence = mean(d$ElevatedBP),
+      metrics
+    )
+  })
+
+  do.call(rbind, results)
+}
+```
+
+### Performance by Sex
+
+```{r}
+sex_performance <- rbind(
+  evaluate_subgroups(
+    test_data, "Sex", "LogitProb",
+    logit_threshold$threshold,
+    "Logistic Regression"
+  ),
+  evaluate_subgroups(
+    test_data, "Sex", "RFProb",
+    rf_threshold$threshold,
+    "Random Forest"
+  )
+)
+
+knitr::kable(
+  sex_performance,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 4. Model performance by sex."
+)
+```
+
+Both models achieved higher ROC-AUC among females than males. However, females had higher false negative rates under the selected classification thresholds.
+
+The difference in false negative rates between females and males was 13.94 percentage points for Logistic Regression and 5.62 percentage points for Random Forest. Although Logistic Regression achieved better overall discrimination, Random Forest showed a smaller difference in false negative rates between the two groups.
+
+### Performance by Age Group
+
+```{r}
+age_performance <- rbind(
+  evaluate_subgroups(
+    test_data, "AgeGroup", "LogitProb",
+    logit_threshold$threshold,
+    "Logistic Regression"
+  ),
+  evaluate_subgroups(
+    test_data, "AgeGroup", "RFProb",
+    rf_threshold$threshold,
+    "Random Forest"
+  )
+)
+
+knitr::kable(
+  age_performance,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 5. Model performance by age group."
+)
+```
+
+Both models showed substantial differences in sensitivity and false negative rates across age groups. The highest false negative rates were observed in the 20–39 age group.
+
+Logistic Regression achieved an accuracy of 0.8015 in this age group but missed 93.94% of positive records. In the 60+ age group, it classified all records as positive, resulting in a sensitivity of 1 and a specificity of 0.
+
+These findings indicate that overall accuracy and discrimination may not adequately describe classification performance across age groups.
+
+### False Negative Rates by Sex
+
+```{r}
+ggplot(
+  sex_performance,
+  aes(x = Group, y = FNR, fill = Model)
+) +
+  geom_col(position = "dodge", width = 0.65) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 1)
+  ) +
+  scale_fill_manual(
+    values = c("#4E79A7", "#E15759")
+  ) +
+  labs(
+    title = "False Negative Rates by Sex",
+    x = "Sex",
+    y = "False Negative Rate",
+    fill = "Model"
+  ) +
+  theme_minimal()
+```
+
+### False Negative Rates by Age Group
+
+```{r}
+ggplot(
+  age_performance,
+  aes(x = Group, y = FNR, fill = Model)
+) +
+  geom_col(position = "dodge", width = 0.65) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 1)
+  ) +
+  scale_fill_manual(
+    values = c("#4E79A7", "#E15759")
+  ) +
+  labs(
+    title = "False Negative Rates by Age Group",
+    x = "Age Group",
+    y = "False Negative Rate",
+    fill = "Model"
+  ) +
+  theme_minimal()
+```
+
+## Model Interpretability
+
+### Logistic Regression Predictor Importance
+
+```{r}
+X <- model.matrix(
+  ~ BMI + Age + Sex + Smoke100,
+  data = train_data
+)[, -1, drop = FALSE]
+
+predictor_sd <- apply(X, 2, sd)
+
+standardized_beta <- coef(logit_pred)[-1] * predictor_sd
+
+logit_importance <- data.frame(
+  Predictor = names(standardized_beta),
+  Coefficient = standardized_beta,
+  Importance = abs(standardized_beta)
+)
+
+logit_importance <- logit_importance[
+  order(-logit_importance$Importance), 
+]
+
+knitr::kable(
+  logit_importance,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 6. Standardized Logistic Regression coefficients."
+)
+```
+
+### Random Forest Predictor Importance
+
+```{r}
+set.seed(260)
+
+predictors <- c("BMI", "Age", "Sex", "Smoke100")
+
+baseline_auc <- rf_metrics$AUC
+
+test_participants <- test_data[
+  !duplicated(test_data$ID),
+  c("ID", predictors)
+]
+
+permutation_results <- sapply(predictors, function(v) {
+
+  replicate(30, {
+
+    permuted_data <- test_data
+
+    shuffled_values <- sample(test_participants[[v]])
+
+    permuted_data[[v]] <- shuffled_values[
+      match(permuted_data$ID, test_participants$ID)
+    ]
+
+    permuted_prob <- predict(
+      rf_pred,
+      newdata = permuted_data,
+      type = "prob"
+    )[, "1"]
+
+    permuted_auc <- as.numeric(
+      pROC::auc(
+        pROC::roc(
+          permuted_data$ElevatedBP,
+          permuted_prob,
+          levels = c(0, 1),
+          direction = "<",
+          quiet = TRUE
+        )
+      )
+    )
+
+    baseline_auc - permuted_auc
+  })
+})
+
+rf_importance <- data.frame(
+  Predictor = predictors,
+  Importance = colMeans(permutation_results),
+  SD = apply(permutation_results, 2, sd)
+)
+
+rf_importance <- rf_importance[
+  order(-rf_importance$Importance),
+]
+
+knitr::kable(
+  rf_importance,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 7. Random Forest permutation importance based on ROC-AUC."
+)
+```
+
+Both models produced the same ranking of predictor importance, with age ranked first, followed by BMI, sex, and smoking history. BMI and sex had similar standardized coefficients in Logistic Regression, while age produced the largest decrease in ROC-AUC when permuted in Random Forest.
+
+Smoking history had relatively low importance in both models. The slightly negative permutation importance for smoking history suggests that permuting this variable did not reduce predictive discrimination on the test set.
+
+The rankings are consistent across the two models, although the importance measures represent different quantities and are not directly comparable.
+
+### Predictor Importance Comparison
+
+```{r}
+logit_plot_data <- data.frame(
+  Predictor = c("Age", "BMI", "Sex", "Smoking history"),
+  Importance = logit_importance$Importance,
+  Model = "Logistic Regression"
+)
+
+rf_plot_data <- data.frame(
+  Predictor = c("Age", "BMI", "Sex", "Smoking history"),
+  Importance = rf_importance$Importance,
+  Model = "Random Forest"
+)
+
+importance_data <- rbind(
+  logit_plot_data,
+  rf_plot_data
+)
+
+importance_data$Predictor <- factor(
+  importance_data$Predictor,
+  levels = c("Smoking history", "Sex", "BMI", "Age")
+)
+
+ggplot(
+  importance_data,
+  aes(x = Importance, y = Predictor, fill = Model)
+) +
+  geom_col(width = 0.65) +
+  geom_vline(xintercept = 0, color = "gray60") +
+  facet_wrap(~ Model, scales = "free_x") +
+  scale_fill_manual(
+    values = c("#4E79A7", "#E15759")
+  ) +
+  labs(
+    title = "Predictor Importance Across Models",
+    subtitle = "Absolute standardized coefficients and permutation-based AUC decrease",
+    x = "Importance",
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## Uncertainty Analysis
+
+### Participant-Level Bootstrap
+
+### Overall Performance Differences
+
+```{r}
+set.seed(260)
+
+B <- 1000
+
+boot_results <- replicate(B, {
+
+  d <- bootstrap_clusters(test_data, "ID")
+
+  logit <- evaluate_model(
+    d$ElevatedBP,
+    d$LogitProb,
+    logit_threshold$threshold
+  )
+
+  rf <- evaluate_model(
+    d$ElevatedBP,
+    d$RFProb,
+    rf_threshold$threshold
+  )
+
+  c(
+    Logit_AUC = logit$AUC,
+    RF_AUC = rf$AUC,
+    AUC_Difference = logit$AUC - rf$AUC,
+    FNR_Difference = logit$FNR - rf$FNR,
+    Brier_Difference = logit$Brier - rf$Brier
+  )
+})
+
+boot_results <- as.data.frame(t(boot_results))
+```
+
+```{r}
+observed_results <- c(
+  Logit_AUC = logit_metrics$AUC,
+  RF_AUC = rf_metrics$AUC,
+  AUC_Difference = logit_metrics$AUC - rf_metrics$AUC,
+  FNR_Difference = logit_metrics$FNR - rf_metrics$FNR,
+  Brier_Difference = logit_metrics$Brier - rf_metrics$Brier
+)
+
+bootstrap_ci <- data.frame(
+  Metric = names(observed_results),
+  Estimate = as.numeric(observed_results),
+  Lower95CI = sapply(
+    boot_results, quantile, probs = 0.025,
+    na.rm = TRUE
+  ),
+  Upper95CI = sapply(
+    boot_results, quantile, probs = 0.975,
+    na.rm = TRUE
+  )
+)
+
+knitr::kable(
+  bootstrap_ci,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 8. Participant-level bootstrap confidence intervals for model performance."
+)
+```
+
+Participant-level bootstrap confidence intervals supported the difference in discrimination between the two models. The difference in ROC-AUC was 0.0309 (95% CI: 0.0093–0.0518), while the difference in Brier score was −0.0635 (95% CI: −0.0820 to −0.0459).
+
+Although Random Forest had a slightly lower overall false negative rate, the confidence interval for the difference included zero. These intervals reflect test sample uncertainty with the fitted models and classification thresholds held fixed.
+
+### Subgroup Performance Differences
+
+```{r}
+calculate_fnr <- function(actual, prob, threshold) {
+  positive <- actual == 1
+
+  if (sum(positive) == 0) {
+    return(NA_real_)
+  }
+
+  mean(prob[positive] < threshold)
+}
+
+calculate_fnr_gaps <- function(data, prob_var, threshold) {
+
+  female <- subset(data, Sex == "female")
+  male <- subset(data, Sex == "male")
+
+  young <- subset(data, AgeGroup == "20–39")
+  older <- subset(data, AgeGroup == "60+")
+
+  c(
+    Sex_Gap =
+      calculate_fnr(female$ElevatedBP, female[[prob_var]], threshold) -
+      calculate_fnr(male$ElevatedBP, male[[prob_var]], threshold),
+
+    Age_Gap =
+      calculate_fnr(young$ElevatedBP, young[[prob_var]], threshold) -
+      calculate_fnr(older$ElevatedBP, older[[prob_var]], threshold)
+  )
+}
+```
+
+```{r}
+set.seed(260)
+
+boot_gaps <- replicate(1000, {
+
+  d <- bootstrap_clusters(test_data, "ID")
+
+  lg <- calculate_fnr_gaps(
+    d, "LogitProb", logit_threshold$threshold
+  )
+
+  rf <- calculate_fnr_gaps(
+    d, "RFProb", rf_threshold$threshold
+  )
+
+  c(
+    Logit_Sex_Gap = unname(lg["Sex_Gap"]),
+    RF_Sex_Gap = unname(rf["Sex_Gap"]),
+    Logit_Age_Gap = unname(lg["Age_Gap"]),
+    RF_Age_Gap = unname(rf["Age_Gap"]),
+    Sex_Gap_Difference = unname(lg["Sex_Gap"] - rf["Sex_Gap"]),
+    Age_Gap_Difference = unname(lg["Age_Gap"] - rf["Age_Gap"])
+  )
+})
+
+boot_gaps <- as.data.frame(t(boot_gaps))
+```
+
+```{r}
+lg <- calculate_fnr_gaps(
+  test_data, "LogitProb", logit_threshold$threshold
+)
+
+rf <- calculate_fnr_gaps(
+  test_data, "RFProb", rf_threshold$threshold
+)
+
+observed_gaps <- c(
+  lg["Sex_Gap"],
+  rf["Sex_Gap"],
+  lg["Age_Gap"],
+  rf["Age_Gap"],
+  lg["Sex_Gap"] - rf["Sex_Gap"],
+  lg["Age_Gap"] - rf["Age_Gap"]
+)
+
+gap_ci <- data.frame(
+  Metric = names(boot_gaps),
+  Estimate = as.numeric(observed_gaps),
+  Lower95CI = sapply(
+    boot_gaps, quantile, probs = 0.025, na.rm = TRUE
+  ),
+  Upper95CI = sapply(
+    boot_gaps, quantile, probs = 0.975, na.rm = TRUE
+  ),
+  row.names = NULL
+)
+
+knitr::kable(
+  gap_ci,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 9. Participant-level bootstrap confidence intervals for subgroup false negative rate differences."
+)
+```
+
+The participant-level bootstrap results showed substantial differences in false negative rates between the youngest and oldest age groups for both models. The age-related difference was larger for Logistic Regression than for Random Forest, with a between-model difference of 0.2411 (95% CI: 0.1277–0.3613).
+
+Random Forest also showed a smaller observed difference in false negative rates between females and males. However, the confidence interval for the between-model difference included zero.
+
+These results suggest that better overall discrimination does not necessarily correspond to smaller differences in classification errors across demographic groups.
+
+## Sensitivity Analysis
+
+```{r}
+estimate_bmi_or <- function(d) {
+
+  fit <- glm(
+    ElevatedBP ~ BMI + Age + Sex + Smoke100,
+    data = d,
+    family = binomial
+  )
+
+  robust_vcov <- sandwich::vcovCL(
+    fit,
+    cluster = d$ID
+  )
+
+  beta <- coef(fit)["BMI"]
+  se <- sqrt(diag(robust_vcov))["BMI"]
+
+  data.frame(
+    Records = nrow(d),
+    Participants = length(unique(d$ID)),
+    OR = exp(beta),
+    Lower95CI = exp(beta - 1.96 * se),
+    Upper95CI = exp(beta + 1.96 * se)
+  )
+}
+```
+
+```{r}
+sensitivity_table <- rbind(
+  cbind(
+    Analysis = "Primary analysis",
+    estimate_bmi_or(nhanes_complete)
+  ),
+  cbind(
+    Analysis = "Exclude zero diastolic BP",
+    estimate_bmi_or(
+      subset(nhanes_complete, BPDiaAve > 0)
+    )
+  ),
+  cbind(
+    Analysis = "Exclude BMI > 60",
+    estimate_bmi_or(
+      subset(nhanes_complete, BMI <= 60)
+    )
+  ),
+  cbind(
+    Analysis = "Exclude both",
+    estimate_bmi_or(
+      subset(
+        nhanes_complete,
+        BPDiaAve > 0 & BMI <= 60
+      )
+    )
+  )
+)
+
+knitr::kable(
+  sensitivity_table,
+  digits = 4,
+  row.names = FALSE,
+  caption = "Table 10. Sensitivity analysis of the adjusted BMI odds ratio."
+)
+```
+
+The adjusted BMI odds ratio remained similar across the four analysis samples, ranging from 1.0405 to 1.0429. Excluding records with zero diastolic blood pressure or BMI greater than 60 did not substantially change the estimated association. These results suggest that the primary association was not strongly influenced by these observations.
+
+## Discussion
+
+Higher BMI was associated with higher odds of elevated measured blood pressure after adjusting for age, sex, and smoking history. This association remained similar across the sensitivity analyses.
+
+Logistic Regression achieved better overall discrimination and a lower Brier score than Random Forest. However, Random Forest had a slightly lower observed false negative rate. The bootstrap confidence interval for the difference in overall false negative rates included zero.
+
+Both models showed differences in classification errors across age and sex groups. The age-related difference in false negative rates was larger for Logistic Regression than for Random Forest, despite its higher overall ROC-AUC.
+
+Age was ranked as the most important predictor in both models, followed by BMI, sex, and smoking history. The consistent predictor rankings suggest that the models relied on similar variables, although their predicted probabilities and classification errors differed.
+
+## Limitations
+
+The NHANES dataset was resampled for educational purposes and contains repeated participant IDs. Although participant-level data splitting and clustered uncertainty estimation were used, these methods do not fully account for the original complex survey design.
+
+The outcome was defined using available blood-pressure measurements rather than a clinical diagnosis of hypertension. Medication use and other potentially relevant predictors were not included.
+
+The analysis was restricted to complete records. Differences between included and excluded participants may affect the results.
+
+Model performance was evaluated using a single held-out test set. The bootstrap confidence intervals account for test sample uncertainty but not the full uncertainty associated with model training and hyperparameter selection.
+
+Finally, differences in subgroup prediction errors describe one aspect of predictive fairness and do not establish whether either model is fair in a broader social or ethical sense.
+
+## Conclusion
+
+BMI was positively associated with elevated measured blood pressure after adjusting for the selected covariates. Logistic Regression achieved better overall discrimination and probability prediction than Random Forest, but it also showed a larger difference in false negative rates between the youngest and oldest age groups.
+
+These findings illustrate the importance of evaluating discrimination, calibration, and subgroup classification errors together rather than relying on overall predictive performance alone.
+
+## AI Use Disclosure
+
+ChatGPT also assisted with summarizing the existing results into an abstract and configuring collapsible code in accordance with the instructor’s updated project requirements.
+
+I used ChatGPT (GPT-6.2) as a supplementary tool to assist with writing, reviewing, and debugging R code, selecting statistical methods, and interpreting analysis results. I also used it to revise the presentation of tables, figures, and written explanations.
+
+The R code was executed in RStudio, and the reported results were checked against the corresponding outputs.
+
+Examples of prompts, translated or summarized in English, include:
+
+- "How should I handle repeated participant IDs in the NHANES dataset?"
+- "How can I calculate cluster-robust standard errors in R?"
+- "How can I compare Logistic Regression and Random Forest using participant-level cross-validation?"
+- "Please help me identify and resolve errors in my R code."
+- "How should I interpret these statistical results without overstating the findings?"
+- "Please revise the wording while maintaining my original writing style."
